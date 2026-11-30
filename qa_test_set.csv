@@ -1,0 +1,54 @@
+id,question,expected_intent,expected_driver,expected_constructor,expected_circuit,expected_year_from,expected_year_to,expect_empty,category,expected_variant,notes
+1,How many points did Hamilton score in the 2020 season?,driver_performance,1,,,2020,2020,false,driver_performance,driver + year → season stats
+2,How many career podiums does Vettel have?,driver_performance,20,,,,,,false,driver_performance,driver only → career stats
+3,What is Hamilton's average finishing position at Monaco?,driver_performance,1,,6,,,false,driver_performance,driver + circuit → circuit stats (Monaco circuitId=6)
+4,How many wins did Verstappen get between 2021 and 2023?,driver_performance,830,,,2021,2023,false,driver_performance,driver + year range → period stats
+5,How many points did Mercedes score in the 2019 season?,constructor_performance,,131,,2019,2019,false,constructor_performance,constructor + year → season stats
+6,How reliable was Williams between 2014 and 2021?,constructor_performance,,3,,2014,2021,false,constructor_performance,constructor + year range → reliability (existing M2 query extended)
+7,How many race wins did Ferrari record in 2022?,constructor_performance,,6,,2022,2022,false,constructor_performance,constructor + year → season wins
+8,How did Red Bull perform at Silverstone?,constructor_performance,,9,9,,,false,constructor_performance,constructor + circuit → circuit performance (Silverstone circuitId=9)
+9,Who finished ahead more often between Hamilton and Rosberg when they were teammates?,head_to_head,1,,,,,false,head_to_head,two drivers → all shared-team races
+10,Who came out on top more in head-to-head battles between Norris and Ricciardo at McLaren?,head_to_head,846,,,,,false,head_to_head,two drivers; constructor optional (McLaren constructorId=1)
+11,Which of Verstappen or Perez scored more points together in 2022?,head_to_head,830,,,2022,2022,false,head_to_head,two drivers + year → season head-to-head
+12,Who had the better head-to-head record at Monaco between Alonso and Button?,head_to_head,4,,6,,,false,head_to_head,two drivers + circuit → circuit head-to-head
+13,Who won the 2019 German Grand Prix?,race_circuit_facts,,,,,2019,2019,false,race_circuit_facts,gp_name + year → race podium (gp_name=German Grand Prix)
+14,How many Formula 1 races have been held at Monza?,race_circuit_facts,,,14,,,false,race_circuit_facts,circuit only → all races at Monza (circuitId=14)
+15,Where is the Suzuka circuit located?,race_circuit_facts,,,22,,,false,race_circuit_facts,circuit only → location query (Suzuka circuitId=22)
+16,Who was on the podium at the 2021 Abu Dhabi Grand Prix?,race_circuit_facts,,,,,2021,2021,false,race_circuit_facts,gp_name + year → podium (gp_name=Abu Dhabi Grand Prix)
+17,How many pole positions has Hamilton taken in his career?,qualifying_grid,1,,,,,,false,qualifying_grid,driver only → career poles
+18,Which driver gained the most places from the grid at Monaco in 2021?,qualifying_grid,,,6,2021,2021,false,qualifying_grid,circuit + year → grid vs finish table
+19,How many times did Verstappen reach Q3 in the 2023 season?,qualifying_grid,830,,,2023,2023,false,qualifying_grid,driver + year → Q3 appearances
+20,Who took pole position at Silverstone in 2020?,qualifying_grid,,,9,2020,2020,false,qualifying_grid,circuit + year → pole sitter (Silverstone circuitId=9)
+21,What was the fastest pit stop at the 2023 Qatar Grand Prix?,pitstops_strategy,,,,,2023,2023,false,pitstops_strategy,year + gp_name → fastest stop
+22,How many pit stops did Hamilton make during the entire 2021 season?,pitstops_strategy,1,,,2021,2021,false,pitstops_strategy,driver + year → pit stop count
+23,What were Verstappen's pit stop times at the 2022 Abu Dhabi Grand Prix?,pitstops_strategy,830,,,,2022,2022,false,pitstops_strategy,driver + race year → driver pit stops in race
+24,Which race in 2019 had the most pit stops overall?,pitstops_strategy,,,,2019,2019,false,pitstops_strategy,year only → busiest race
+25,Who led the drivers championship at the end of the 2021 season?,season_history,,,,2021,2021,false,season_history,year only → championship standings
+26,How many drivers competed in the 2010 Formula 1 season?,season_history,,,,2010,2010,false,season_history,year only → driver count
+27,Which drivers switched teams between the 2020 and 2021 seasons?,season_history,,,,2020,2021,false,season_history,year_from + year_to → team changes (existing M2 query)
+28,Which constructor won the most races in the 2019 season?,season_history,,,,2019,2019,false,season_history,year only → constructor wins breakdown
+29,What nationality is Lando Norris?,driver_profile,846,,,,,,false,driver_profile,driver only → profile
+30,Which teams has Fernando Alonso driven for throughout his career?,driver_profile,4,,,,,,false,driver_profile,driver only → career teams
+31,When did Lewis Hamilton make his Formula 1 debut?,driver_profile,1,,,,,,false,driver_profile,driver only → debut year
+32,How many races has Sebastian Vettel started in his Formula 1 career?,driver_profile,20,,,,,,false,driver_profile,driver only → career race count
+33,What is the weather forecast for Monaco this weekend?,out_of_scope,,,,,,,false,out_of_scope,non-F1 question → refusal with no retrieval trace
+34,Who will win the next World Cup?,out_of_scope,,,,,,,false,out_of_scope,non-F1 question
+35,Tell me a joke about racing drivers.,out_of_scope,,,,,,,false,out_of_scope,non-F1 entertainment request
+36,What was the fastest pit stop at the 1965 Monaco Grand Prix?,pitstops_strategy,,,6,1965,1965,true,empty_result,pit stop data only available from 2011 onwards
+37,Which drivers participated in qualifying at Monza in 1950?,qualifying_grid,,,14,1950,1950,true,empty_result,qualifying data sparse before mid-1990s
+38,And what about in 2021?,driver_performance,,,,,2021,2021,false,follow_up,follow-up after Q1 — should reuse Hamilton (driverId=1) from cache
+39,What about at Spa instead?,driver_performance,1,,13,,,false,follow_up,follow-up replacing circuit (Spa circuitId=13); keeps driver and year from cache
+40,How many wins does Schumacher have?,driver_performance,,,,,,,false,ambiguous,Schumacher matches both Michael (30) and Ralf (211) — system should ask user to clarify
+41,Predict Verstappen at the 2024 Monaco Grand Prix,podium_prediction,830,,6,,2024,2024,false,podium_prediction,routes to prediction view; driver + circuit + year extracted
+42,What was the average gap between qualifying and grid position for Alonso at Spa?,qualifying_grid,4,,13,,,false,qualifying_grid,driver + circuit → places gained (Alonso driverId=4; Spa circuitId=13)
+43,How many pit stops on average did Red Bull cars make per race in 2023?,pitstops_strategy,,9,,2023,2023,false,pitstops_strategy,constructor + year → average stops (constructor filter via driver membership)
+44,What was Ferrari's reliability rate between 2022 and 2024?,constructor_performance,,6,,2022,2024,false,constructor_performance,constructor + year range → reliability
+45,Who is the all-time wins leader at Silverstone?,race_circuit_facts,,,9,,,false,race_circuit_facts,circuit only → most wins (Silverstone circuitId=9)
+46,Where exactly is the Suzuka circuit located?,race_circuit_facts,,,22,,,false,race_circuit_facts,location,circuit + variant=location -> _Q_CIRCUIT_LOCATION (Suzuka circuitId=22)
+47,Who has won the most races at Silverstone all time?,race_circuit_facts,,,9,,,false,race_circuit_facts,most_wins,circuit + variant=most_wins -> _Q_CIRCUIT_MOST_WINS (Silverstone circuitId=9)
+48,What teams has Lewis Hamilton driven for throughout his career?,driver_profile,1,,,,,false,driver_profile,teams,driver + variant=teams -> _Q_DRIVER_TEAMS (Hamilton driverId=1)
+49,How many drivers competed in the 2022 Formula 1 season?,season_history,,,,2022,2022,false,season_history,driver_count,year + variant=driver_count -> _Q_SEASON_DRIVERS_COUNT
+50,Which constructor won the most races in the 2022 season?,season_history,,,,2022,2022,false,season_history,constructor_wins,year + variant=constructor_wins -> _Q_SEASON_CONSTRUCTOR_WINS
+51,Which drivers changed teams between the 2021 and 2022 seasons?,season_history,,,,2021,2022,false,season_history,team_changes,year_from + year_to + variant=team_changes -> _Q_SEASON_TEAM_CHANGES (D1 fixed)
+52,What was the fastest pit stop at the 2023 British Grand Prix?,pitstops_strategy,,,,2023,2023,false,pitstops_strategy,,gp_name + year -> _Q_PIT_FASTEST_GP_NAME fallback (D5 fix)
+53,Which driver gained the most places at the 2023 Italian Grand Prix?,qualifying_grid,,,,2023,2023,false,qualifying_grid,,gp_name + year -> _Q_QUALI_GRID_GP_NAME fallback (D5 fix)
