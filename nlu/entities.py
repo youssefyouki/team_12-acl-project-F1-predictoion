@@ -34,8 +34,9 @@ import pandas as pd
 
 try:                                    # fuzzy matching is optional
     from rapidfuzz import fuzz, process
+    from rapidfuzz.distance import DamerauLevenshtein
 except ImportError:                     # pragma: no cover
-    fuzz = process = None
+    fuzz = process = DamerauLevenshtein = None
 
 from .intents import (
     YEAR_SLOTS,
@@ -49,10 +50,41 @@ from .intents import (
 # Settings you may want to tune (and explain in the report)
 # --------------------------------------------------------------------------
 PROMINENCE_RATIO = 5.0     # a candidate wins if it has >= 5x the entries of the next
+NAMESAKE_MIN_ENTRIES = 10  # ... but never over a same-type namesake with this many starts:
+                           # Michael Andretti (16) is a real driver, so "Andretti" asks;
+                           # Duncan Hamilton (5 starts) does not stop "Hamilton" = Lewis
 MIN_PROMINENT_ENTRIES = 10  # ... and at least this many entries
-FUZZY_CUTOFF = 88          # 0-100, how close a typo must be to count (6-letter words)
-FUZZY_CUTOFF_LONG = 85     # words of 7+ letters: one wrong/swapped letter scores 85-88
-FUZZY_MARGIN = 3           # two names within this many points of the best are "close"
+FUZZY_CUTOFF = 88          # ratio rule (6-letter words), see _fuzzy_matches
+FUZZY_CUTOFF_LONG = 85     # ratio rule for words of 7+ letters
+FUZZY_MARGIN = 3           # ratio rule: two names within this many points are "close"
+FUZZY_MIN_LEN = 5          # edit-distance rule: tokens of 5+ letters may be one edit away
+FUZZY_MIN_ENTRIES = 15     # ... and only from names with this many starts/entries, so ordinary
+                           # words ("career" ~ Duane Carter, "taken" ~ Token) are not names
+CROSS_TYPE_RATIO = 5.0     # a team beats a same-named driver (McLaren vs Bruce McLaren) at 5x
+GP_STEM_SUFFIX = ("grandprix", "gp")
+
+# Country -> words people use for its Grand Prix ("Mexican Grand Prix", "USA Grand
+# Prix", "Sao Paulo"). Together with the race names and circuit locations in the
+# data these generate the race-name aliases (see _build_race_aliases).
+COUNTRY_WORDS = {
+    "Australia": ["australian", "australia"], "Austria": ["austrian", "austria"],
+    "Azerbaijan": ["azerbaijan", "baku"], "Bahrain": ["bahrain"], "Belgium": ["belgian", "belgium"],
+    "Brazil": ["brazilian", "brazil", "sao paulo"], "Canada": ["canadian", "canada"],
+    "China": ["chinese", "china"], "France": ["french", "france"], "Germany": ["german", "germany"],
+    "Hungary": ["hungarian", "hungary"], "India": ["indian", "india"], "Italy": ["italian", "italy"],
+    "Japan": ["japanese", "japan"], "Korea": ["korean", "korea"], "Malaysia": ["malaysian", "malaysia"],
+    "Mexico": ["mexican", "mexico", "mexico city"], "Monaco": ["monaco", "monegasque"],
+    "Morocco": ["moroccan", "morocco"], "Netherlands": ["dutch", "netherlands", "holland"],
+    "Portugal": ["portuguese", "portugal"], "Qatar": ["qatar"], "Russia": ["russian", "russia"],
+    "Saudi Arabia": ["saudi arabian", "saudi arabia", "saudi"], "Singapore": ["singapore"],
+    "South Africa": ["south african", "south africa"], "Spain": ["spanish", "spain"],
+    "Sweden": ["swedish", "sweden"], "Switzerland": ["swiss", "switzerland"],
+    "Turkey": ["turkish", "turkey"], "UAE": ["abu dhabi", "uae", "emirates"],
+    "UK": ["british", "great britain", "uk", "united kingdom", "england", "english"],
+    "USA": ["united states", "usa", "us", "american", "america"],
+    "United States": ["united states", "usa", "us", "american", "america"],
+    "Argentina": ["argentine", "argentina"], "Vietnam": ["vietnamese", "vietnam"],
+}
 MAX_WINDOW = 6             # longest name (in words) we look for
 
 # Words that are also names but almost never mean the name in a question.
@@ -231,8 +263,14 @@ class EntityExtractor:
         self.race_info = {}          # raceId -> (year, gp name, circuitId)
         self.unresolved_aliases = []
 
+        self.name_circuits = {}      # race name -> circuits that ever hosted it
+        self.races_by_year = {}      # year -> [raceId]
+        self.gp_family = {}          # race name -> same-country names (Brazilian ~ Sao Paulo)
+        self.gp_stems = {}           # "mexican" / "mexico city" -> canonical race name
+
         self._load()
         self._fuzzy_keys = [k for k in self.keys if 6 <= len(k) <= 20]
+        self._near_keys = [k for k in self.keys if 4 <= len(k) <= 20 and k not in STOP_TOKENS]
 
     # ---------------------------------------------------------------- loading
     def _read(self, filename, required=True, **kwargs):
@@ -263,6 +301,10 @@ class EntityExtractor:
             rid, year, cid = int(r["raceId"]), int(r["year"]), int(r["circuitId"])
             name = _s(r["name"])
             self.race_info[rid] = (year, name, cid)
+            self.races_by_year.setdefault(year, []).append(rid)
+            self.name_circuits.setdefault(name, set()).add(cid)
+            self.seasons.setdefault(("gp", name), set()).add(year)
+            self.entries[("gp", name)] = self.entries.get(("gp", name), 0) + 1
             self.gp_races.setdefault((name, year), rid)
             self.circuit_year_races.setdefault((cid, year), []).append(rid)
             self.seasons.setdefault(("circuit", cid), set()).add(year)
@@ -337,6 +379,54 @@ class EntityExtractor:
             for cid in hits:
                 self._add("circuit", alias, cid)
 
+        self._build_race_aliases(circuits)
+
+    def _build_race_aliases(self, circuits):
+        """
+        Generate the race-name aliases from the data (no per-question rules):
+          - for every country, the words people use for its Grand Prix
+            (COUNTRY_WORDS plus the circuit locations: "Sao Paulo", "Mexico City")
+          - FAMILY: the race names of that country's circuits that are named after
+            the country or a city of it (Brazilian GP ~ Sao Paulo GP)
+          - every alias word gets "<alias> grand prix" / "<alias> gp" as a key for the
+            family's most used name, and a bare "<alias> <year>" form (gp_stems)
+        A race run under another name in a given year (Brazilian GP 2021 is the Sao
+        Paulo GP) is found through the family in _derive_race.
+        """
+        country_of, loc_of = {}, {}
+        for r in circuits.to_dict("records"):
+            cid = int(r["circuitId"])
+            country_of[cid] = _s(r.get("country", r.get("circuit_country", "")))
+            loc_of[cid] = normalize(_s(r.get("location", r.get("circuit_loc", ""))))
+        stem = lambda n: normalize(n).replace("grand prix", "").strip()      # noqa: E731
+
+        words = {}                                          # country -> alias words
+        for cid, country in country_of.items():
+            w = words.setdefault(country, set())
+            w.update(COUNTRY_WORDS.get(country, [normalize(country)]))
+            if country not in COUNTRY_WORDS:
+                self.unresolved_aliases.append("country:" + country)
+            if loc_of[cid]:
+                w.add(loc_of[cid])
+
+        for country, alias_words in words.items():
+            cids = {c for c, k in country_of.items() if k == country}
+            family = {n for n, hosted in self.name_circuits.items()
+                      if hosted & cids and stem(n) in alias_words}
+            if not family:
+                continue
+            canonical = max(family, key=lambda n: self.entries.get(("gp", n), 0))
+            for n in family:
+                self.gp_family[n] = frozenset(family)
+            for a in alias_words:
+                self.gp_stems.setdefault(compact(a), canonical)
+                for suffix in GP_STEM_SUFFIX:
+                    key = compact(a) + suffix
+                    if key not in self.keys:
+                        self.keys.setdefault(key, set()).add(("gp", canonical))
+        for n in list(self.name_circuits):                  # every race name is its own stem
+            self.gp_stems.setdefault(compact(stem(n)), n)
+
     # --------------------------------------------------------------- labelling
     def label(self, etype, ident):
         name = self.names.get((etype, ident), str(ident))
@@ -345,10 +435,13 @@ class EntityExtractor:
             return f"{name} ({lo}\u2013{hi})" if lo != hi else f"{name} ({lo})"
         return name
 
-    def candidate(self, etype, ident):
+    def candidate(self, etype, ident, mixed=False):
+        label = self.label(etype, ident)
+        if mixed:                                  # "Williams (team)" vs "Jonathan Williams (driver)"
+            label += " (team)" if etype == "constructor" else " (driver)" if etype == "driver" else ""
         return {"type": etype, "id": ident,
                 "name": self.names.get((etype, ident), str(ident)),
-                "label": self.label(etype, ident)}
+                "label": label}
 
     def describe(self, entities):
         """Human readable version of the entities (for showing the cache)."""
@@ -382,29 +475,78 @@ class EntityExtractor:
                     for j in range(i, i + n):
                         used[j] = True
 
-        if self.use_fuzzy:                   # typos: "hamiltn", "verstapen"
+        if self.use_fuzzy:                   # typos: "hamiltn", "alonzo", "vettle"
             for i, tok in enumerate(tokens):
-                if used[i] or len(tok) < 6 or tok in STOP_TOKENS:
+                if used[i] or len(tok) < FUZZY_MIN_LEN or tok in STOP_TOKENS:
                     continue
-                cutoff = self.fuzzy_cutoff if len(tok) < 7 else min(self.fuzzy_cutoff,
-                                                                    FUZZY_CUTOFF_LONG)
-                hits = process.extract(tok, self._fuzzy_keys, scorer=fuzz.ratio,
-                                       score_cutoff=cutoff, limit=4)
-                if not hits:
+                matches = self._fuzzy_matches(tok)
+                if matches:
+                    found.append({"start": i, "end": i + 1, "matches": matches})
+                    used[i] = True
+
+        # "Mexican 2021", "Sao Paulo 2019": the race name with "Grand Prix" dropped,
+        # accepted only next to a year so that "British" (nationality) is not a race
+        for n in (3, 2, 1):
+            for i in range(len(tokens) - n + 1):
+                if any(used[i:i + n]):
                     continue
-                # Safeguard: when two different names are about equally close, keep
-                # BOTH so the resolver reports "ambiguous" and the app asks the user
-                # instead of silently picking one.
-                best = hits[0][1]
-                matches = set()
-                for key, score, _ in hits:
-                    if best - score <= FUZZY_MARGIN:
-                        matches |= self.keys[key]
-                found.append({"start": i, "end": i + 1, "matches": matches})
-                used[i] = True
+                canon = self.gp_stems.get("".join(tokens[i:i + n]))
+                if not canon:
+                    continue
+                before = tokens[i - 1] if i > 0 else ""
+                after = tokens[i + n] if i + n < len(tokens) else ""
+                if any(re.fullmatch(YEAR, t) for t in (before, after)):
+                    found.append({"start": i, "end": i + n, "matches": {("gp", canon)}})
+                    for j in range(i, i + n):
+                        used[j] = True
 
         found.sort(key=lambda m: m["start"])
         return found
+
+    def _fuzzy_matches(self, tok):
+        """
+        Names that tok is a typo of, or None.
+
+        Rule 1 (edit distance): one edit - substitution, missing or extra letter, two
+        swapped letters - from a name of about the same length that starts with the
+        same letter ("alonzo" -> alonso, "vettle" -> vettel, "masas" -> massa).
+        Rule 2 (ratio): for longer words, similarity >= 85 (88 for 6 letters).
+        Safeguard: if two different names are equally close both are returned, so the
+        resolver reports "ambiguous" and the app asks instead of guessing.
+        """
+        n = len(tok)
+        hits = process.extract(tok, self._near_keys, scorer=DamerauLevenshtein.distance,
+                               score_cutoff=1, limit=8)
+        near = [(k, d) for k, d, _ in hits
+                if k[0] == tok[0] and abs(len(k) - n) <= 1 and self._prominent(k)]
+        if near:
+            best = min(d for _, d in near)
+            matches = set()
+            for k, d in near:
+                if d == best:
+                    matches |= self.keys[k]
+            return matches
+        if n < 6:
+            return None
+        cutoff = self.fuzzy_cutoff if n < 7 else min(self.fuzzy_cutoff, FUZZY_CUTOFF_LONG)
+        hits = process.extract(tok, self._fuzzy_keys, scorer=fuzz.ratio,
+                               score_cutoff=cutoff, limit=4)
+        if not hits:
+            return None
+        # same length +-1 only: "british" must not match "britishgp"
+        hits = [h for h in hits if self._prominent(h[0]) and abs(len(h[0]) - n) <= 1]
+        if not hits:
+            return None
+        best = hits[0][1]
+        matches = set()
+        for key, score, _ in hits:
+            if best - score <= FUZZY_MARGIN:
+                matches |= self.keys[key]
+        return matches
+
+    def _prominent(self, key):
+        """True when the key names someone/something with enough starts or entries."""
+        return any(self.entries.get(m, 0) >= FUZZY_MIN_ENTRIES for m in self.keys[key])
 
     def _resolve(self, matches, years, wanted_types):
         """Decide which of the possible matches is meant (or say it is ambiguous)."""
@@ -417,17 +559,24 @@ class EntityExtractor:
             if kept:
                 by_type = kept
         if years:                                         # b) fit the season
-            for t in list(by_type):
-                active = {i for i in by_type[t] if self.seasons.get((t, i), set()) & years}
-                if active:
-                    by_type[t] = active
+            active = {t: {i for i in ids if self.seasons.get((t, i), set()) & years}
+                      for t, ids in by_type.items()}
+            if any(active.values()):
+                # a team that did not exist that season (or a driver who did not race)
+                # is excluded: "Brabham in 1985" is the team, "Brabham in 1960" the driver
+                by_type = {t: ids for t, ids in active.items() if ids}
 
         scored = sorted(((self.entries.get((t, i), 0), t, i)
                          for t, ids in by_type.items() for i in ids), reverse=True)
         if len(scored) == 1:
             return ("resolved", scored[0][1], scored[0][2])
+        if len(by_type) > 1 and years:     # driver AND team that season (Brabham 1990): ask
+            return ("ambiguous", [(t, i) for _, t, i in scored])
         top, second = scored[0][0], scored[1][0]          # c) prominence
-        if top >= self.min_entries and top >= self.prominence_ratio * max(second, 1):
+        same_type = scored[0][1] == scored[1][1]
+        ratio = self.prominence_ratio if same_type else CROSS_TYPE_RATIO
+        rival_is_real = same_type and second >= NAMESAKE_MIN_ENTRIES and scored[0][1] == "driver"
+        if top >= self.min_entries and top >= ratio * max(second, 1) and not rival_is_real:
             return ("resolved", scored[0][1], scored[0][2])
         return ("ambiguous", [(t, i) for _, t, i in scored])
 
@@ -461,6 +610,7 @@ class EntityExtractor:
             else:
                 cands = outcome[1][:6]
                 first_type = cands[0][0]
+                mixed = len({t for t, _ in cands}) > 1
                 slot = next_driver_slot() if first_type == "driver" else {
                     "constructor": "constructor", "circuit": "circuit",
                     "gp": "gp_name"}.get(first_type, first_type)
@@ -468,7 +618,7 @@ class EntityExtractor:
                     ambiguous.append({
                         "slot": slot,
                         "mention": " ".join(tokens[m["start"]:m["end"]]),
-                        "candidates": [self.candidate(t, i) for t, i in cands],
+                        "candidates": [self.candidate(t, i, mixed) for t, i in cands],
                     })
         return entities, ambiguous
 
@@ -514,8 +664,16 @@ class EntityExtractor:
         gp, year = merged.get("gp_name"), merged.get("year")
         if gp and year is not None:
             rid = self.gp_races.get((gp, year))
+            if not rid:               # run under another name that year (Brazilian -> Sao Paulo)
+                fam = self.gp_family.get(gp, frozenset())
+                cids = self.name_circuits.get(gp, set())
+                rids = [r for r in self.races_by_year.get(year, [])
+                        if self.race_info[r][1] in fam and self.race_info[r][2] in cids]
+                if len(rids) == 1:
+                    rid = rids[0]
             if rid:
                 merged["race"] = rid
+                merged["gp_name"] = self.race_info[rid][1]
             else:
                 merged.pop("race", None)
         elif (merged.get("circuit") is not None and year is not None
@@ -602,4 +760,12 @@ class EntityExtractor:
 
     def apply_choice(self, entities, ambiguity, candidate):
         """Put the user's choice into the entities (replacing the ambiguous slot)."""
-        return merge_entities(entities, {ambiguity["slot"]: candidate["id"]})
+        slot = ambiguity["slot"]
+        etype = candidate.get("type")
+        if etype == "constructor":
+            slot = "constructor"
+        elif etype == "driver" and slot not in ("driver", "driver_b"):
+            slot = "driver"
+        elif etype == "circuit":
+            slot = "circuit"
+        return merge_entities(entities, {slot: candidate["id"]})

@@ -182,30 +182,74 @@ Runs before any classifier (the result carries `source="guard"` and `out_of_scop
 
 Speculation is **not** applied when the message uses prediction vocabulary (predict, podium, chances, probability, odds, likely, top three): "Who will be on the podium?" and "Predict Norris at Miami" still go to `podium_prediction`. Tests: `tests/test_out_of_scope_guard.py`.
 
-### Typos
+### Typos (`nlu/entities.py: _fuzzy_matches`)
 
-Driver / team names are matched with `rapidfuzz` (in `requirements.txt`, no longer optional): cutoff 88 for 6-letter words and 85 for 7+ letters. If two different names are within 3 points of the best match, both are kept so the resolver reports `ambiguous` and the app asks, instead of guessing. Tests: `tests/test_entities_typos.py`. Typos beyond one edit (e.g. "Alonzo", "Schumaker") are not recognised; the app then asks "Which driver do you mean?".
+Driver / team names are matched with `rapidfuzz` (in `requirements.txt`, no longer optional):
+
+1. **One edit** (substitution, missing or extra letter, two swapped letters) from a name of about the same length that starts with the same letter, for tokens of 5+ letters: Alonzo -> Alonso, Vettle -> Vettel, Masas -> Massa, Hammilton -> Hamilton.
+2. **Ratio rule** for longer words: similarity >= 88 (6 letters) / 85 (7+ letters), same length +-1.
+3. **Safeguard**: when two different names are equally close, both are kept and the app asks ("Mussa" is one edit from Massa and Musso). A fuzzy match only counts for a name with at least 15 starts/entries, so ordinary words are not names ("career" ~ Duane Carter, "taken" ~ Token).
+
+Tests: `tests/test_entities_typos.py`.
+
+### Name ambiguity (`nlu/entities.py: _resolve`, `nlu/understand.py`)
+
+- **Driver vs team with the same name** (Brabham, McLaren, Williams, Fittipaldi): the year in the question decides. A team that did not exist that season, or a driver who did not race, is excluded ("Brabham 1985" = team, "Brabham 1960" = Jack Brabham, "McLaren 1962" = Bruce McLaren). If both existed that season the app asks, with "(team)" / "(driver)" in the options. With no year the old rule applies (a team that is 5x bigger than the namesake driver wins).
+- **Shared surnames** (Andretti, Schumacher, Rosberg, Hill, Verstappen) ask unless the year or a first name resolves them. A famous driver is only preferred when every same-named rival has fewer than 10 starts (Duncan Hamilton: 5, so "Hamilton" = Lewis; Michael Andretti: 16, so "Andretti" asks).
+- **Two driver names** joined by and / or / vs / versus / against / with / than route to `head_to_head` (unless the classifier chose a more specific intent such as `driver_profile`).
+- The kind of name decides between `driver_performance` and `constructor_performance`.
+- Tests: `tests/test_entities_names.py`.
+
+### Race-name aliases (`nlu/entities.py: _build_race_aliases`)
+
+Generated from the data, not hand-fitted: for every country in `circuits.csv` the words people use (demonyms, city names, "USA" / "US" / "United States", "Great Britain") plus the race names of that country's circuits form a family. "Brazilian Grand Prix 2021" finds the 2021 Sao Paulo GP, "Mexican Grand Prix 2021" the Mexico City GP, "Imola 2020" the Emilia Romagna GP, "Spanish 2019" (without "Grand Prix", only next to a year) the Spanish GP. A race that never existed is not invented ("European Grand Prix 2020" -> asks for another year). Checked for all 1,125 races: the full name + year resolves for 1,125/1,125; the bare stem + year ("Spanish 2019") for 1,043 (92.7%); the failures are genuine collisions ("South" is a driver, "Pacific" a constructor, "United States" a circuit key). Tests: `tests/test_race_aliases.py`.
+
+### Out-of-scope guard vocabulary
+
+The guard's keyword groups were written **after seeing failures** (poem, stock price, team principal, temperature questions), so its accuracy on the 74-question set is optimistic; see section 8.
 
 ---
 
 ## 7b. Intent evaluation: how far to trust the numbers
 
-- The training examples in `nlu/intent_examples.py` were written or reworded **after seeing classifier failures** on the QA and intent test sets, so the accuracy on those sets is optimistic. Five of Member 1's original examples were exact copies of QA questions and several added examples were close paraphrases of QA rows; all were reworded, and `tests/test_leakage.py` now fails if any example is more than 0.80 similar (difflib) to any question in `intent_test_set.csv`, `qa_test_set.csv`, `heldout_questions.csv` or `heldout2_questions.csv`.
-- Deployed `Understander` on the 74-question intent test set (with `previous_intent` context / no context): 62 / 60 correct before this pass, 68 / 66 after the guard, the example rewrite and typo changes. The "hybrid alone" figure from `evaluate_intents.py` (85.1%) does not include the guard.
-- `heldout_questions.csv` (20 questions, used once): 13/20 (the later harness fix does not change this set); its typo failures were measured with `rapidfuzz` not installed. `heldout2_questions.csv` (25 questions, used once, doubtful expectations marked in the file): 20/25. Neither set was tuned on.
+| set | result (final NLU) | status |
+|-----|--------------------|--------|
+| `intent_test_set.csv` (74), deployed, with previous-intent context / no context | 68 / 66 correct (91.9% / 89.2%), 2 refused | **tuned**: examples, rules and the guard were written after seeing its failures |
+| same set, hybrid alone (`evaluate_intents.py`, no guard) | 85.1% | tuned |
+| `qa_test_set.csv` (53 rows, 45 gold facts) | 53/53 | **tuned**: used while fixing the classifier and retrieval |
+| `heldout_questions.csv` (20) | 17/20 | was 13/20 before this round. No longer a clean held-out set: its failures motivated the typo, name-ambiguity and alias changes (general rules, not row-specific) |
+| `heldout2_questions.csv` (25) | 24/25 | was 20/25. Same caveat |
+
+The remaining held-out failures are mostly wrong expectations of mine: Sainz did not race in 2012 (empty is correct); only Michael Schumacher raced in 2012, so "Schumacher and Hamilton in 2012" is not ambiguous; only Emerson Fittipaldi raced in 1974 (the file marks that expectation as doubtful). The real miss is "Who won the drivers' title in 2008?" (the classifier refuses to guess).
+
+- `tests/test_leakage.py` fails if any training example is more than 0.80 similar (difflib) to a question in any of the four test files. The examples were written or reworded after seeing failures; five of Member 1's originals were exact copies of QA questions and were reworded.
+- Treat all four numbers as "does the system work on questions like these", not as an unbiased accuracy estimate.
 
 ---
 
 ## 8. Known Limitations
 
-1. **Target encodings from training data ≤ 2019.** Drivers who debuted after 2019 use the prior (see section 3). The model was not retrained.
-2. **Uncalibrated scores** (`scale_pos_weight=6.39`).
-3. **Sprint points come from the CSV, not the graph.** The graph holds race results only, so its points fields (`season_points`, `total_points`, `career_points`, `points`, `a_points`, `b_points`) exclude sprint races (2021+). `retrieval/sprint.py` adds `sprint_points` and `<field>_incl_sprint` (e.g. `season_points_incl_sprint`, `points_incl_sprint`) from `data/sprint_results.csv` (override the folder with `$F1_DATA_DIR`). Race + sprint equals the official championship totals (Verstappen 395.5 / 454 / 575 for 2021-23). Existing keys are never changed; season standings are re-sorted by the official total. Not covered: points per circuit / per race. If the CSV is missing nothing is added and `note` keeps the old caveat. Show the `_incl_sprint` fields in the UI.
-4. **Pit stops**: no pit-stop timing before 2011; `avg_duration_sec` per driver/season includes red-flag stops and is not a typical stop time.
-5. **Qualifying** data is sparse before the mid-1990s.
-6. **"Classified" in the reliability queries** means status "Finished" or "+N Laps" (not the FIA classification): a late engine failure counts as a failure. Verified against the CSVs (Williams 2014-21: 319 entries, 266 finished, 83.4%).
-7. **Intent routing**: embeddings run first; a rule match with score >= 6 and a lead of >= 3 overrides them (`rule_classifier.strong_intent`). Other near-identical phrasings can still be misrouted; track them in `qa_test_set.csv`.
-8. **Static graph**: Neo4j is a snapshot.
+**Model and explanations**
+
+1. **Score saturation.** The model scores with 75 trees (early stopping at iteration 74). Different inputs can land in the same leaf of every scored tree and get an identical score: Verstappen at Sao Paulo 2023 and at Austria 2024 both score 0.9417491555 although championship points (491 vs 219), constructor points, both points averages and `circuit_te` differ. The SHAP values of such inputs are close but not identical (the grid-position attribution is +0.8035 vs +0.7990), because attributions also depend on the coverage of branches the record does not reach. Do not read small score or SHAP differences between strong front-row cases as information. About 68 of the 2022-24 pole starters share only 45 distinct rounded scores.
+2. **Pit-lane starts are an extrapolation.** Only 27 of 22,450 training starts (0.12%) are pit-lane starts (`grid_is_zero=1`, `grid_filled = last_slot + 1`); `grid_is_zero` has zero feature importance. The prompt says so for those cases.
+3. **11 of 28 drivers are on the target-encoding prior in 2022-24.** Their `driver_te` is the global podium rate (0.1353) and `filled_in` says so: 296 of 1,352 starts (e.g. Piastri, Tsunoda, Zhou, Sargeant, Latifi). The same holds for 3 of 12 constructors and 4 of 25 circuits. The model was not retrained.
+4. **Uncalibrated scores** (`scale_pos_weight=6.39`): a score is not a probability.
+
+**NLU**
+
+5. **Typos**: one edit only, 5+ letters, same first letter, and only for names with at least 15 starts. Not recognised: two or more edits ("Schumaker", "Hamilltoon", "Kamlton"), a wrong first letter in a name of 5-6 letters ("Kainz" for Sainz; longer names such as "Kamilton" still match), names of 4 letters or fewer ("Hill", "Bell"), obscure one-race drivers. When two names are equally close the app asks, which can be an extra question for a clear typo.
+6. **Ambiguity**: a shared surname with a year inside both careers still asks; a famous driver is preferred only over namesakes with fewer than 10 starts; "X and Y" routing needs a connective word and two recognised names. Bare race stems with a year ("Spanish 2019") fail where the word is also another entity ("South", "Pacific", "United States").
+7. **Out-of-scope guard**: keyword groups written after the failures they fix (see 7b). New phrasings of non-F1 requests ("fly to Melbourne") rely on the embedding. A question that mentions a guard word in an F1 sense is refused (e.g. "tyre" in a pit-stop question).
+8. **Intent routing**: embeddings run first; a rule match with score >= 6 and a lead of >= 3 overrides them (`rule_classifier.strong_intent`). Other near-identical phrasings can still be misrouted.
+
+**Data and retrieval**
+
+9. **Sprint points come from the CSV, not the graph.** The graph's points fields exclude sprint races (2021+). `retrieval/sprint.py` adds `sprint_points` and `<field>_incl_sprint` from `data/sprint_results.csv` (override the folder with `$F1_DATA_DIR`); race + sprint equals the official totals (Verstappen 395.5 / 454 / 575 for 2021-23). Not covered: points per circuit / per race. If the CSV is missing nothing is added and `note` keeps the caveat. Show the `_incl_sprint` fields.
+10. **Pit stops**: no timing before 2011; `avg_duration_sec` per driver/season includes red-flag stops.
+11. **Qualifying** data is sparse before the mid-1990s.
+12. **"Classified" in the reliability queries** means status "Finished" or "+N Laps": a late engine failure counts as a failure (Williams 2014-21: 319 entries, 266 finished, 83.4%).
+13. **Static graph**: Neo4j is a snapshot.
 
 ---
 
@@ -294,6 +338,9 @@ python make_feature_ranges.py                   # regenerate model/feature_range
 | Typos / ambiguity safeguard | `tests/test_entities_typos.py` (+ `tests/test_entities.py::test_typo`, no longer skipped) |
 | Leakage (examples vs test questions) | `tests/test_leakage.py` |
 | Prompt wording (reliability scope, pit-lane line) | `tests/test_prompt_wording.py`, `tests/test_prediction_model.py::test_pit_lane_start_adds_the_extrapolation_line` |
+| Name ambiguity (driver vs team by year, shared surnames, two-driver routing) | `tests/test_entities_names.py` |
+| Race-name aliases (12 aliases + generated check over all 1,125 races) | `tests/test_race_aliases.py` |
+| End to end NLU -> run_query -> gate (out of scope, empty, normal, ambiguous) | `tests/test_e2e_gate.py` |
 | LLM gate | `tests/test_gating.py` |
 | Sprint points | `tests/test_sprint_points.py` (CSV-based unit tests + live check against official totals) |
 | Every template function | `tests/test_templates_live.py` (needs Neo4j) |

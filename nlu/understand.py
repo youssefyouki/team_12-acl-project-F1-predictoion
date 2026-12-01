@@ -116,9 +116,16 @@ class Understander:
             return base
 
         # 1) which intent?
-        first = self.ex.resolve(message, intent=None)["new_entities"]
-        hints = {"driver": "driver" in first or "driver_b" in first,
-                 "constructor": "constructor" in first}
+        res_first = self.ex.resolve(message, intent=None)
+        first = res_first["new_entities"]
+        # a name that is still ambiguous counts too, when all its candidates are one type
+        amb = res_first["ambiguous"]
+        amb_driver = [a for a in amb if {c["type"] for c in a["candidates"]} == {"driver"}]
+        amb_team = [a for a in amb if {c["type"] for c in a["candidates"]} == {"constructor"}]
+        driver_mentions = ({k for k in ("driver", "driver_b") if k in first}
+                           | {a["slot"] for a in amb_driver if a["slot"] in ("driver", "driver_b")})
+        hints = {"driver": bool(driver_mentions),
+                 "constructor": "constructor" in first or bool(amb_team)}
         intent = follow_up = source = confidence = None
         if self.emb is not None:
             c = self.emb.classify(message, previous_intent=prev_intent)
@@ -134,6 +141,16 @@ class Understander:
             c = rule_classifier.classify(message, prev_intent, hints)
             if c["status"] == "ok":
                 intent, follow_up, source = c["intent"], c["follow_up"], "rules"
+        # Two driver names joined by and / or / vs / against ("Hamilton and Rosberg in
+        # 2015") are a comparison, whatever else the classifier thought
+        if (len(driver_mentions) >= 2 and intent in (None, "driver_performance")
+                and re.search(r"\b(and|or|vs\.?|versus|against|with|than)\b", message.lower())):
+            intent, follow_up, source, confidence = "head_to_head", False, "rules", None
+        # The kind of name decides between the two "how did X do" intents:
+        # a driver name is never a constructor question and vice versa
+        if intent in ("driver_performance", "constructor_performance") \
+                and hints["driver"] != hints["constructor"]:
+            intent = "driver_performance" if hints["driver"] else "constructor_performance"
         if intent is None:
             return base
         base.update(intent=intent, follow_up=bool(follow_up), source=source,
