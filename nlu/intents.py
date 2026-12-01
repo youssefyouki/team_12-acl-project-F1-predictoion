@@ -68,8 +68,8 @@ INTENTS = {
     "pitstops_strategy": {
         "description": "Pit stops: fastest stops in a race, average stops "
                        "per driver.",
-        "required": [("race", "circuit", "driver")],
-        "optional": ["year", "year_from", "year_to", "constructor"],
+        "required": [("race", "circuit", "driver", "year")],
+        "optional": ["year_from", "year_to", "constructor"],
         "example": "What was the fastest pit stop at the 2023 Qatar "
                    "Grand Prix?",
     },

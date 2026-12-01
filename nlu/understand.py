@@ -33,6 +33,8 @@ HOW THE INTENT IS CHOSEN (the deployed design, chosen with evaluate_intents.py)
   2. if it says "rephrase", the rule-based classifier gets a turn
   3. if both are unsure, status "rephrase": we ask the user, we never guess
 """
+import re
+
 from . import rule_classifier
 from .entities import EntityExtractor, merge_entities
 from .intents import OUT_OF_SCOPE, allowed_slots, unmet_groups, question_for_group
@@ -40,6 +42,39 @@ from .intents import OUT_OF_SCOPE, allowed_slots, unmet_groups, question_for_gro
 REPHRASE_TEXT = ("I am not sure what you mean. Could you rephrase your question? "
                  "For example: \"How many wins did Hamilton have at Silverstone?\"")
 CARRY_OVER = ("driver", "constructor")   # a NEW question keeps only who it is about
+
+
+def detect_variant(intent, message, entities):
+    """Pick the sub-template ("variant") from general wording; None = default query."""
+    m = message.lower()
+    if intent == "head_to_head" and re.search(r"\bteam-?mates?\b", m):
+        return "teammates"
+    if intent == "race_circuit_facts" and "circuit" in entities:
+        if (re.search(r"\bhow many\b.*\b(races|grands? prix|gps)\b", m)
+                and re.search(r"\b(held|hosted|taken place|run)\b", m)):
+            return "race_count"
+        if re.search(r"\b(where is|located|location|which (country|city)|what (country|city))\b", m):
+            return "location"
+        if (re.search(r"\b(most|all[- ]time|leader|winningest)\b", m)
+                and re.search(r"\b(wins?|won|victor\w+)\b", m) and "year" not in entities):
+            return "most_wins"
+    if (intent == "qualifying_grid" and "driver" in entities
+            and re.search(r"\b(gap|difference)\b", m) and re.search(r"\bqualif\w*", m)
+            and re.search(r"\b(grid|starting)\b", m)):
+        return "quali_gap"
+    if intent == "qualifying_grid" and re.search(r"\bpoles?\b|\bpole position", m):
+        if "driver" in entities:
+            return "poles"
+        if "circuit" in entities and "year" in entities:
+            return "pole_sitter"
+    if intent == "season_history":
+        if re.search(r"\b(how many|number of) drivers\b", m):
+            return "driver_count"
+        if re.search(r"\b(which|what) (constructor|team)s?\b.*\b(won|wins|victor\w+)\b", m):
+            return "constructor_wins"
+    if intent == "driver_profile" and re.search(r"\bteams?\b", m):
+        return "teams"
+    return None
 
 
 def _options(amb):
@@ -82,6 +117,11 @@ class Understander:
             if c["status"] == "ok":
                 intent, follow_up, source, confidence = (
                     c["intent"], c["follow_up"], "embedding", c["best"])
+        # A strong, unambiguous rule match beats the embedding (embeddings blur
+        # near-identical intents such as season_history vs race_circuit_facts).
+        strong = rule_classifier.strong_intent(message)
+        if strong and strong != intent and not (intent == OUT_OF_SCOPE and not follow_up):
+            intent, follow_up, source, confidence = strong, False, "rules", None
         if intent is None:
             c = rule_classifier.classify(message, prev_intent, hints)
             if c["status"] == "ok":
@@ -105,6 +145,9 @@ class Understander:
             ok = allowed_slots(intent)
             use = {k: v for k, v in prev_entities.items() if k in CARRY_OVER and k in ok}
         r = self.ex.resolve(message, intent=intent, cache=use)
+        variant = detect_variant(intent, message, r["entities"])
+        if variant:
+            r["entities"] = {**r["entities"], "variant": variant}
         base.update(status=r["status"], entities=r["entities"],
                     new_entities=r["new_entities"], labels=r["labels"],
                     clarification=r["clarification"], ambiguous=r["ambiguous"],

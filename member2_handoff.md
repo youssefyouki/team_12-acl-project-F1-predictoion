@@ -6,18 +6,21 @@ Member 2 owns the **prediction** and **retrieval** layers of the F1 Graph-RAG as
 
 ```
 prediction/
-  __init__.py    # PodiumPredictor, validate_record, FEATURE_RANGES, FEATURE_HELP
-  model.py       # ModelLoader, _build_row(), feature_array(), predict(), get_explainer()
+  __init__.py    # PodiumPredictor, validate_record, ValidationError, FEATURE_RANGES, FEATURE_HELP
+  model.py       # ModelLoader, strict_id, _build_row(), feature_array(), predict(), get_explainer()
   explain.py     # shap_explanation(), build_explanation_context(), build_explanation_prompt()
 
 retrieval/
   __init__.py    # run_query() public API, driver_at_circuit_before(), constructor_reliability_before()
-  runner.py      # GraphRunner (Neo4j driver wrapper, execute_read())
+  runner.py      # GraphRunner (Neo4j driver wrapper; verifies the connection in __init__)
   templates.py   # all Cypher queries and routing functions
 
-run_error_analysis.py    # pipeline QA evaluation
-run_explanation_cases.py # 5 driver-race explanation outputs
-qa_test_set.csv          # 53 labelled test questions
+build_case_features.py   # rebuilds M1's pre-race feature table from the raw CSVs in data/
+make_feature_ranges.py   # generates model/feature_ranges.json (FEATURE_RANGES source)
+run_error_analysis.py    # pipeline QA evaluation (intent / entity / query / empty / fact)
+run_explanation_cases.py # explanation outputs for real 2022-2024 driver-races
+qa_test_set.csv          # 53 labelled test questions (39 with a gold expected_fact)
+tests/                   # pytest suite (see section 12)
 ```
 
 ---
@@ -28,61 +31,67 @@ qa_test_set.csv          # 53 labelled test questions
 |------|-------|
 | File | `model/xgb_model.json` |
 | Algorithm | XGBoost binary:logistic |
-| Features | 18 (see FEATURE_RANGES in `prediction/__init__.py`) |
-| scale_pos_weight | 6.39 (podium≈13.5% of starts; weight = (1−0.135)/0.135) |
+| Features | 18 (15 pre-race features + 3 target encodings) |
+| scale_pos_weight | 6.39 (podium≈13.5% of starts) |
 | Decision threshold | 0.7241 |
-| Global SHAP background | `model/shap_background.npy` (200 rows) |
-| Target encoding prior | 0.1353 (mean podium rate) |
+| Global SHAP background | `model/shap_background.npy` (200 pre-2020 rows) |
+| Target encoding prior | 0.1353 (mean podium rate, training data ≤2019) |
 | TE smoothing M | 20 |
 
-**Score interpretation**: The model outputs an uncalibrated score in [0, 1]. It is NOT a calibrated probability. The high threshold (0.7241) reflects class-weighted training (`scale_pos_weight=6.39`), not rarity of podiums alone. The mean score over the background sample is ~0.34, not 0.135. Always call the output a **model score**, never "probability".
+**Score interpretation**: the model outputs an uncalibrated score in [0, 1]. It is NOT a calibrated probability. The high threshold reflects class-weighted training (`scale_pos_weight=6.39`). The mean score over the background sample is ~0.34, not 0.135. Always call the output a **model score**. The explanation prompt prints it on a 0–1 scale (e.g. `0.724`), not as a percentage.
 
 ---
 
 ## 3. How Pre-Race Features Are Computed
 
-Features come entirely from **historical data** available before the race starts. No race-day information (lap times, weather, strategy) is used.
+Features use only data available before the race. They are rebuilt from the raw CSVs by `build_case_features.py`, which mirrors the M1 notebook; its target-encoding counts/sums and training medians were checked to be **equal** to `model/inference_params.pkl`.
 
 | Feature | Source |
 |---------|--------|
-| `grid_filled` | Starting grid position from the official entry list (0 = pit-lane start) |
-| `quali_pos` | Qualifying position (1 = pole); 0 or missing if no qualifying data |
-| `quali_grid_gap` | `grid_filled − quali_pos` (positive = moved BACK due to penalty) |
-| `has_quali` | 1 if qualifying data exists for this driver/race |
-| `grid_is_zero` | Auto-inferred: 1 when grid_filled=0, else 0 |
-| `driver_podium_rate_5_filled` | Fraction of driver's last 5 finishes that were P1–P3 |
-| `driver_points_avg_5_filled` | Driver's average points per race over last 5 starts |
-| `is_first_race_driver` | 1 if this is the driver's debut race |
-| `constructor_podium_rate_5_filled` | As above, for the constructor |
-| `constructor_points_avg_5_filled` | As above, for the constructor |
-| `is_first_race_constructor` | 1 if this is the constructor's debut race |
-| `drv_pts_prev` | Driver's total championship points after the previous round |
-| `drv_standing_prev` | Driver's championship position after the previous round (0 at round 1) |
-| `con_pts_prev` | Constructor's total championship points after the previous round |
-| `con_standing_prev` | Constructor's championship position after the previous round (0 at round 1) |
-| `driver_te` | Target-encoded podium rate for this driver (from training data ≤2019) |
-| `constructor_te` | Target-encoded podium rate for this constructor |
-| `circuit_te` | Target-encoded podium rate for this circuit |
+| `grid_filled` | The `grid` column of the race result. M1 convention: a pit-lane start (original grid 0) gets `last_slot + 1`, **never 0**; `grid_is_zero = 1` marks it. |
+| `quali_pos` | Qualifying position (1 = pole). Never 0. When there is no qualifying row it is filled with `grid_filled`. |
+| `quali_grid_gap` | `grid_filled − quali_pos` (positive = moved BACK, e.g. +15 for Sainz, Monza 2022) |
+| `has_quali` | 1 if a qualifying row exists for this driver/race |
+| `grid_is_zero` | 1 for a pit-lane start. Defaults to 0 when omitted (it cannot be inferred from the grid). |
+| `driver_podium_rate_5_filled` | Share of the driver's previous 5 races that were P1–P3 (shifted: current race excluded; debut → 0) |
+| `driver_points_avg_5_filled` | Driver's average points over the previous 5 races |
+| `is_first_race_driver` | 1 on the driver's debut race |
+| `constructor_podium_rate_5_filled`, `constructor_points_avg_5_filled`, `is_first_race_constructor` | Same, computed per (team, race) before shifting |
+| `drv_pts_prev`, `drv_standing_prev` | Driver championship points / position after the **previous round** (0 at round 1) |
+| `con_pts_prev`, `con_standing_prev` | Same for the constructor |
+| `driver_te`, `constructor_te`, `circuit_te` | Smoothed podium rate of the ID in the **training years ≤2019** (`te_stats`); unknown ID → prior |
 
-Missing numeric values are imputed with the column median from the training background. The single function `_build_row()` in `prediction/model.py` performs all imputation for both `predict()` and `feature_array()`, ensuring SHAP and prediction scores are always consistent.
+Missing values are imputed with the **training median** (`train_median` in `inference_params.pkl`). `_build_row()` in `prediction/model.py` does all imputation for both `predict()` and `feature_array()`, so SHAP and the score see the same row (`test_shap_base_plus_sum_reproduces_the_predict_score`).
+
+### Entity IDs and target encodings
+
+The three encodings are looked up from `driverId`, `constructorId`, `circuitId` **in the record**. `PodiumPredictor.explain()` copies its `driver_id` / `constructor_id` / `circuit_id` arguments into a copy of the record (an ID already in the record wins). IDs must be positive whole numbers: `3.7`, `0`, `-5`, `True` raise `ValidationError`; inside the model `strict_id()` never truncates and a bad ID is reported in `filled_in`. In 2022–2024, 11 of 28 drivers (296 of 1,352 starts) are not in `te_stats` (e.g. Piastri, Tsunoda, Zhou) and fall back to the prior; Leclerc, Norris, Russell and Max Verstappen are covered.
+
+### Validation (`validate_record`, both modes)
+
+Type, NaN/inf, bool, non-integral and range checks run in **both** strict and lenient mode; `strict` only adds "required field missing" errors. A supplied `quali_grid_gap` must equal `grid_filled − quali_pos`, and `has_quali` must agree with `quali_pos` (otherwise the model would silently overwrite them). Errors come as `ValidationError.errors`, one string per field. `FEATURE_RANGES` is generated from the full 1950–2024 modeling table (24,577 rows) by `make_feature_ranges.py` (observed min/max + 10% headroom, in `model/feature_ranges.json`).
 
 ---
 
 ## 4. Database Schema
 
-The Neo4j schema is **unchanged** from the base project. Member 2 reads from existing nodes and relationships only:
+Unchanged from the base project; Member 2 only reads it.
 
 ```
-(Driver)        -[:BY_DRIVER]->     used in Result, Qualifying, PitStop
-(Constructor)   <-[:FOR_CONSTRUCTOR]- Result, Qualifying
-(Race)          -[:AT_CIRCUIT]->    Circuit
-(Result)        -[:FOR_RACE]->      Race
-(Qualifying)    -[:FOR_RACE]->      Race
-(PitStop)       -[:FOR_RACE]->      Race
-(PitStop)       -[:BY_DRIVER]->     Driver
+(Result)    -[:FOR_RACE]->        (Race)
+(Result)    -[:BY_DRIVER]->       (Driver)
+(Result)    -[:FOR_CONSTRUCTOR]-> (Constructor)
+(Result)    -[:HAS_STATUS]->      (Status)
+(Race)      -[:AT_CIRCUIT]->      (Circuit)
+(Race)      -[:IN_SEASON]->       (Season)
+(Qualifying)-[:FOR_RACE]->        (Race)
+(Qualifying)-[:BY_DRIVER]->       (Driver)
+(Qualifying)-[:FOR_CONSTRUCTOR]-> (Constructor)
+(PitStop)   -[:FOR_RACE]->        (Race)
+(PitStop)   -[:BY_DRIVER]->       (Driver)
 ```
 
-No labels, properties, or relationships were added or removed.
+`Race.date` is a native Neo4j `DATE` (checked with `valueType(r.date)` → `DATE NOT NULL`), so `r.date < date($beforeDate)` is correct. `Result` has `resultId`.
 
 ---
 
@@ -90,19 +99,29 @@ No labels, properties, or relationships were added or removed.
 
 ```python
 {
-    "rows":         list[dict],  # retrieved rows; [] when empty
-    "empty":        bool,        # True when no rows OR error occurred
-    "error":        bool,        # True ONLY on Cypher/connection failure
-    "message":      str,         # human-readable note
-    "cypher":       str,         # the Cypher that ran (empty on template error)
-    "params":       dict,
-    "is_graphical": bool,
-    "description":  str,
+    "rows": list[dict], "empty": bool, "error": bool, "message": str,
+    "cypher": str, "params": dict, "is_graphical": bool,
+    "description": str,          # may contain raw IDs
+    "description_names": str,     # same label with names taken from the returned rows
+    "note": str,                  # caveat to show next to the numbers ("" when none); says which points fields include sprints
 }
 ```
 
-**Rule**: the LLM must NOT be called when `empty=True`, regardless of `error`.  
-`error=True` can be shown as a database error message; genuine empty should show "no data found".
+`empty=True` for both errors and genuine no-data; the LLM must NOT be called when `empty=True`. `error=True` messages: wrong credentials → "…USERNAME or PASSWORD in config.txt is wrong"; unreachable → "Neo4j is not reachable…"; anything else → a generic query error (never mislabelled "not reachable"). `GraphRunner()` calls `verify_connectivity()` in its constructor, so it raises immediately when the database is down (scripts then use their no-Neo4j fallback).
+
+### Graphical templates
+
+`is_graphical=True` rows carry node IDs so the app can draw them:
+
+| column | node | joined to the Result by |
+|--------|------|-------------------------|
+| `result_id` | Result | (the row) |
+| `driver_id` | Driver | `(Result)-[:BY_DRIVER]->(Driver)` |
+| `constructor_id` | Constructor | `(Result)-[:FOR_CONSTRUCTOR]->(Constructor)` |
+| `race_id` | Race | `(Result)-[:FOR_RACE]->(Race)` |
+| `circuit_id` | Circuit | `(Race)-[:AT_CIRCUIT]->(Circuit)` |
+
+Podium routes (race id / GP name + year / circuit + year) return all five. The circuit race list returns `race_id`, `circuit_id`, and for the winner `driver_id` + `result_id` (null if no winner). Everything else is an aggregate with `is_graphical=False`.
 
 ---
 
@@ -110,72 +129,62 @@ No labels, properties, or relationships were added or removed.
 
 | Key | Type | Meaning |
 |-----|------|---------|
-| `driver` | int | driverId |
-| `driver_b` | int | second driver (head-to-head) |
+| `driver` / `driver_b` | int | driverId (`driver_b` = second driver, head-to-head) |
 | `constructor` | int | constructorId |
-| `circuit` | int | circuitId |
-| `race` | int | raceId |
-| `gp_name` | str | Grand Prix name (e.g. "British Grand Prix") |
-| `year` | int | single season |
-| `year_from` | int | start of season range |
-| `year_to` | int | end of season range |
-| `variant` | str | sub-template selector (see below) |
+| `circuit` / `race` | int | circuitId / raceId |
+| `gp_name` | str | Grand Prix name |
+| `year`, `year_from`, `year_to` | int | season or range |
+| `variant` | str | sub-template selector (below) |
 
 ### variant values
 
+The NLU (`nlu/understand.py: detect_variant`) sets `variant` from general wording.
+
 | Intent | variant | Query used |
 |--------|---------|------------|
-| `race_circuit_facts` | `"location"` | circuit location query |
-| `race_circuit_facts` | `"most_wins"` | all-time wins at circuit |
-| `driver_profile` | `"teams"` | driver's career team list |
-| `season_history` | `"driver_count"` | number of drivers that season |
-| `season_history` | `"constructor_wins"` | constructor win breakdown |
-| `qualifying_grid` | `"poles"` | pole positions (requires driver + year) |
+| `head_to_head` | *(default)* | **same race, any team**: shared races, finished-ahead counts, wins, podiums, race points, and the constructors each driver used; optional year / year range / circuit |
+| `head_to_head` | `"teammates"` | only races for the same constructor, grouped by team (the old behaviour) |
+| `race_circuit_facts` | `"location"` | circuit location |
+| `race_circuit_facts` | `"most_wins"` | all-time win leaders at a circuit |
+| `race_circuit_facts` | `"race_count"` | how many races were held at a circuit (+ first/last year) |
+| `qualifying_grid` | `"poles"` | pole count (driver, career or year) |
+| `qualifying_grid` | `"quali_gap"` | average `grid slot − qualifying position` for a driver (optional circuit / year); positive = moved back |
+| `qualifying_grid` | `"pole_sitter"` | who took pole at a circuit in a year |
 | `qualifying_grid` | `"q3"` | Q3 appearances (default for driver + year) |
+| `driver_profile` | `"teams"` | per-team career breakdown |
+| `season_history` | `"driver_count"` | drivers and races in a season |
+| `season_history` | `"constructor_wins"` | constructor win counts in a season |
+
+Other routing notes: `pitstops_strategy` with constructor + year → average stops per race for that team; with only a year → the busiest races; `driver_performance` with driver + race → that race's result.
 
 ---
 
 ## 7. Refused / Out-of-Scope Questions
 
-The following question types always return `intent="out_of_scope"` and do NOT trigger a Cypher query:
-
-- Current or future race schedules, results, or standings
-- Real-time weather, track conditions, or live telemetry
-- Driver or team news, contracts, or transfers
-- Non-F1 sports, general knowledge, or entertainment requests
-- Safety Car / VSC deployment for specific races (data not in graph)
-
-The pipeline routes `podium_prediction` intent directly to the prediction module (no Cypher call). `out_of_scope` returns a refusal message with no retrieval trace.
+`intent="out_of_scope"` never triggers Cypher: current/future schedules and standings, weather/live telemetry, news/contracts, non-F1 topics, Safety Car data. `podium_prediction` is routed to the prediction module.
 
 ---
 
 ## 8. Known Limitations
 
-1. **Target encodings from training data ≤ 2019.** Drivers who debuted after 2019 (e.g. Leclerc's first few seasons, Norris, Verstappen's debut year) have `driver_te` set to the global prior (~0.135). The model was not retrained on later seasons.
-2. **Uncalibrated scores.** Due to `scale_pos_weight=6.39`, scores are compressed toward the upper range. A score of 0.80 does not mean "80% chance of podium". The mean score on background is ~0.34.
-3. **Pit stop data before 2011.** The database has no pit stop timing for races before the 2011 season; those queries return empty.
-4. **Qualifying data sparsity.** Detailed qualifying (Q1/Q2/Q3) data is sparse before the mid-1990s.
-5. **Static graph.** The Neo4j database is a snapshot; it does not update after import.
+1. **Target encodings from training data ≤ 2019.** Drivers who debuted after 2019 use the prior (see section 3). The model was not retrained.
+2. **Uncalibrated scores** (`scale_pos_weight=6.39`).
+3. **Sprint points come from the CSV, not the graph.** The graph holds race results only, so its points fields (`season_points`, `total_points`, `career_points`, `points`, `a_points`, `b_points`) exclude sprint races (2021+). `retrieval/sprint.py` adds `sprint_points` and `<field>_incl_sprint` (e.g. `season_points_incl_sprint`, `points_incl_sprint`) from `data/sprint_results.csv` (override the folder with `$F1_DATA_DIR`). Race + sprint equals the official championship totals (Verstappen 395.5 / 454 / 575 for 2021-23). Existing keys are never changed; season standings are re-sorted by the official total. Not covered: points per circuit / per race. If the CSV is missing nothing is added and `note` keeps the old caveat. Show the `_incl_sprint` fields in the UI.
+4. **Pit stops**: no pit-stop timing before 2011; `avg_duration_sec` per driver/season includes red-flag stops and is not a typical stop time.
+5. **Qualifying** data is sparse before the mid-1990s.
+6. **"Classified" in the reliability queries** means status "Finished" or "+N Laps" (not the FIA classification): a late engine failure counts as a failure. Verified against the CSVs (Williams 2014-21: 319 entries, 266 finished, 83.4%).
+7. **Intent routing**: embeddings run first; a rule match with score >= 6 and a lead of >= 3 overrides them (`rule_classifier.strong_intent`). Other near-identical phrasings can still be misrouted; track them in `qa_test_set.csv`.
+8. **Static graph**: Neo4j is a snapshot.
 
 ---
 
 ## 9. SHAP Explanation Keys
 
-`shap_explanation(loader, record)` returns:
+`shap_explanation(loader, record)` returns: `shap_values`, `feature_names`, `feature_values`, `base_value` (log-odds), `top_positive` / `top_negative` (top 3, each `{feature, label, value, shap}`), `global_importance` (top 5), **`global_importance_source`**, `waterfall_fig`, `bar_fig` (PNG bytes).
 
-| Key | Type | Description |
-|-----|------|-------------|
-| `shap_values` | list[float] | SHAP values in log-odds space |
-| `feature_names` | list[str] | column names |
-| `feature_values` | list[float] | imputed values used by predict() |
-| `base_value` | float | model's average output (log-odds) |
-| `top_positive` | list[dict] | top-3 features pushing score UP |
-| `top_negative` | list[dict] | top-3 features pushing score DOWN |
-| `global_importance` | list[dict] | top-5 mean-\|SHAP\| features (cached) |
-| `waterfall_fig` | bytes | PNG bytes of waterfall plot |
-| `bar_fig` | bytes | PNG bytes of bar chart |
+`global_importance_source` is `"background-sample (200 rows)"`, `"global_importance.json"` or `"unavailable"`. The cache `model/global_importance.json` stores the SHA-256 prefix of `xgb_model.json`; a file written for another model is ignored and recomputed. Both figures are built with `matplotlib.figure.Figure` (no pyplot state; thread-safe) and use plain-English feature labels.
 
-Each entry in `top_positive` / `top_negative` has keys: `feature`, `label`, `value`, `shap`.
+The prompt adds "The model's prediction did not match the actual result" plus a task rule (say so plainly, invent no reasons) when `actual_finish` contradicts the prediction.
 
 ---
 
@@ -183,19 +192,13 @@ Each entry in `top_positive` / `top_negative` has keys: `feature`, `label`, `val
 
 ```python
 predictor.explain(
-    record,                     # feature dict
-    driver_id=1,                # for graph lookup
-    constructor_id=131,
-    circuit_id=9,
-    race_date="2024-07-07",     # ISO date string; used to filter graph to before-race
-    race_year=2024,             # used to compute year_from for constructor reliability
-    driver_name="Hamilton",
-    constructor_name="Mercedes",
-    circuit_name="Silverstone",
-    race_name="2024 British Grand Prix",
-    actual_finish=1,            # optional; shown in prompt if past race
-    runner=runner,              # GraphRunner instance; pass None to skip graph facts
-    strict=False,               # True = reject missing fields (manual form mode)
+    record, driver_id=1, constructor_id=131, circuit_id=9,   # also used for target encoding
+    race_date="2024-07-07", race_year=2024,
+    driver_name="Hamilton", constructor_name="Mercedes",
+    circuit_name="Silverstone", race_name="2024 British Grand Prix",
+    actual_finish=1,           # optional
+    runner=runner,             # GraphRunner or None (None -> "graph facts not available")
+    strict=False,
 )
 ```
 
@@ -205,65 +208,42 @@ Returns `{prediction, shap, context, prompt, waterfall_fig, bar_fig}`.
 
 ## 11. Runtime Dependencies
 
-```
-xgboost >= 1.7
-shap >= 0.44
-matplotlib >= 3.7
-numpy >= 1.24
-neo4j >= 5.0     # only needed if GraphRunner is used
-```
-
-Install: `pip install xgboost shap matplotlib numpy neo4j`
+See `requirements.txt`: `xgboost shap matplotlib numpy pandas joblib scikit-learn neo4j streamlit` (+ `sentence-transformers` for the NLU, `pytest` and `kagglehub` for tests/data). Install: `pip install -r requirements.txt`.
 
 ---
 
 ## 12. Testing
 
 ```bash
-# A/B/C/D/E/F group tests
-python -m pytest tests/ -v
+python -m pytest tests/ -v                      # everything (live tests skip if Neo4j is down)
+python -m pytest tests/ -m "not neo4j" -v       # offline: no database needed
+python -m pytest tests/ -m neo4j -v             # only the live-database tests
+```
 
-# QA pipeline evaluation (requires Neo4j)
-python run_error_analysis.py
+Data for the scripts: `python -c "import kagglehub; print(kagglehub.dataset_download('rohanrao/formula-1-world-championship-1950-2020'))"` and copy the CSVs into `data/`.
 
-# QA pipeline evaluation (no Neo4j)
-python run_error_analysis.py --no-neo4j
-
-# Explanation cases
-python run_explanation_cases.py --no-neo4j
+```bash
+python run_error_analysis.py                    # NLU + queries + gold facts (needs Neo4j)
+python run_error_analysis.py --no-neo4j         # query-stage rows are "not evaluated"
+python run_explanation_cases.py                 # real 2022-2024 cases, cross-checked in Neo4j
+python make_feature_ranges.py                   # regenerate model/feature_ranges.json
 ```
 
 ---
 
-## 13. Defect Fix Summary (Milestone 3)
+## 13. Evidence (every row names a test that exists)
 
-| ID | Description | Status |
-|----|-------------|--------|
-| A1 | SHAP/predict mismatch — `_build_row()` unified imputation | Fixed |
-| A2 | te_stats lookup fails for numpy ints — `int()` coercion added | Fixed |
-| A3 | grid_is_zero wrongly used truthiness test — explicit `g == 0.0` | Fixed |
-| B1 | strict-mode validation missing — `validate_record(strict=True)` added | Fixed |
-| B2 | Feature ranges too wide/narrow — corrected from shap_background.npy | Fixed |
-| B3 | quali_grid_gap sign wrong in docstring — positive=moved back, corrected | Fixed |
-| B4 | Int fields accepted non-integral floats/booleans/NaN — type checks added | Fixed |
-| C1 | Global SHAP importance not cached — `_GLOBAL_IMPORTANCE` process cache added | Fixed |
-| C2 | SHAP top features lacked `label` key — added `"label"` to each entry | Fixed |
-| C3 | Unused fig/ax before waterfall — removed; `plt.gcf()` used | Fixed |
-| C4 | `plt.close("all")` closed other figures — changed to `plt.close(fig)` | Fixed |
-| C5 | explain() didn't pass empty drv_rows — always sets `driver_at_circuit` | Fixed |
-| D1 | `_Q_SEASON_TEAM_CHANGES` used `(r:Race)-[:FOR_CONSTRUCTOR]` (invalid) — fixed to `(res:Result)` | Fixed |
-| D2 | Several queries lacked LIMIT — added LIMIT 20/30/50 | Fixed |
-| D3 | Qualifying grid ordered by qualifying_position not places_gained — fixed | Fixed |
-| D5 | No gp_name+year fallback for pitstops/qualifying — `_Q_PIT_FASTEST_GP_NAME`, `_Q_QUALI_GRID_GP_NAME` added | Fixed |
-| D6 | Podium/H2H queries lacked node IDs — IDs present in existing queries | Verified |
-| D7 | constructor_reliability missing scope_note — added AS scope_note | Fixed |
-| D8 | variant sub-templates unreachable — routing added for location/most_wins/teams/driver_count/constructor_wins | Fixed |
-| E1 | variant key not documented — documented in `retrieval/__init__.py` docstring | Fixed |
-| E2 | `error` flag absent — `error=True` only for failures, `empty=True` for all no-data | Fixed |
-| F1 | Runner used `session.run()` — changed to `session.execute_read()` | Fixed |
-| F2 | `from neo4j.exceptions import ServiceUnavailable` at module level — moved inside `run_query()` | Fixed |
-| G1 | QA test set missing variant cases — 8 new test cases added (IDs 46–53) | Fixed |
-| G2 | Error analysis used old "Query error" string match — updated to use `error` flag | Fixed |
-| G3 | No explanation cases script — `run_explanation_cases.py` created (5 cases) | Fixed |
-| H1 | Handoff said "threshold high because podiums rare" — corrected to scale_pos_weight | Fixed |
-| H2 | README/handoff lacked pre-race feature computation, schema note, refused questions, TE limitation | Fixed |
+| Area | Evidence |
+|------|----------|
+| SHAP = predict | `tests/test_prediction_model.py::test_shap_base_plus_sum_reproduces_the_predict_score`, `::test_shap_row_equals_the_row_predict_scores` |
+| Validation, both modes | `tests/test_prediction_validation.py::test_s2_*`, `test_s3_*`, `test_s4_*`, `test_s5_*`, `test_s6_*`; `tests/test_prediction_model.py::test_i8_*` |
+| Widened ranges | `tests/test_prediction_validation.py::test_s8_*`; `test_i8_feature_ranges_equal_the_generated_json_and_cover_observed` |
+| Entity IDs → target encoding | `tests/test_prediction_model.py::test_driver_id_changes_driver_te`, `test_explain_copies_ids_into_the_record`, `test_unknown_id_gives_prior_and_says_so`, `test_bad_ids_are_refused`, `test_strict_id_does_not_truncate` |
+| Import without neo4j | `tests/test_prediction_validation.py::test_s7_*`; `tests/test_prediction_model.py::test_import_prediction_without_neo4j_in_a_fresh_interpreter` |
+| Global importance, other cwd / stale cache | `tests/test_prediction_model.py::test_global_importance_works_from_another_cwd`, `test_i7_global_importance_source_and_stale_json` |
+| Prompt / thread-safe plots | `tests/test_prediction_model.py::test_i7_*` (incl. `test_i7_four_threads_produce_four_png_pairs`) |
+| Error analysis checks | `tests/test_error_analysis.py` (clarification pass/fail, `follow_up_of`, crash denominators, `accepted_intents`, facts, `--no-neo4j`) |
+| Connection / auth / unreachable | `tests/test_runner_connection.py` |
+| Live retrieval, H2H, leakage filter, graph IDs | `tests/test_retrieval_live.py` (needs Neo4j) |
+| Sprint points | `tests/test_sprint_points.py` (CSV-based unit tests + live check against official totals) |
+| Every template function | `tests/test_templates_live.py` (needs Neo4j) |

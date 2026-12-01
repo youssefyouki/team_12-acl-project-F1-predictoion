@@ -59,6 +59,9 @@ RULES = {
         (r"\bwhich of the two\b", 3),
     ],
     "race_circuit_facts": [
+        (r"\b(most|all[- ]time) (wins|victories|races won)\b.*\b(at|in|of)\b", 3),
+        (r"\bwho (has )?won the most (races )?(at|in)\b", 4),
+        (r"\ball[- ]time (wins )?leader\b", 3),
         (r"\bwho won the .*(grand prix|gp)\b", 4),
         (r"\bwho won\b", 2),
         (r"\bwinners? of\b", 3),
@@ -92,6 +95,7 @@ RULES = {
         (r"\b(quickest|slowest|fastest) (pit|stop)", 3),
     ],
     "season_history": [
+        (r"\b(which|what) (constructor|team)s?\b.*\b(most|won|wins|victor\w+)\b.*\b(season|year|(19|20)\d{2})\b", 6),
         (r"\b(changed|switched|swapped|moved)( to| teams)?\b.*\b(teams?|to \w+)\b", 3),
         (r"\bchanged teams\b", 4),
         (r"\b(move|moved|moves|switch\w*|chang\w*)\b.*\bto\b", 3),
@@ -154,6 +158,17 @@ def score(message):
     for intent, rules in COMPILED.items():
         scores[intent] = sum(w for rx, w in rules if rx.search(text))
     return scores
+
+
+STRONG_SCORE = 6     # a rule match this heavy ...
+STRONG_MARGIN = 3    # ... and this far ahead of the runner-up overrides the embedding
+
+
+def strong_intent(message):
+    """The intent when the rules are very sure of it, else None."""
+    ranked = sorted(score(message).items(), key=lambda kv: kv[1], reverse=True)
+    (best, b), (_, second) = ranked[0], ranked[1]
+    return best if b >= STRONG_SCORE and b - second >= STRONG_MARGIN else None
 
 
 def classify(message, previous_intent=None, hints=None):

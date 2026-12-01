@@ -23,6 +23,9 @@ EXAMPLES = {
         "How many times did Bottas finish on the podium before 2020?",
     ],
     "constructor_performance": [
+        "How well has Williams done at Monaco over the years?",
+        "What is Ferrari's record at Monza?",
+        "Show how McLaren performed at the Hungaroring",
         "How reliable was Williams between 2014 and 2021?",
         "How many races did Ferrari win in 2004?",
         "What were McLaren's total points in 2012?",
@@ -33,6 +36,8 @@ EXAMPLES = {
         "How often did Haas fail to finish between 2016 and 2022?",
     ],
     "head_to_head": [
+        "Between Alonso and Raikkonen, who scored more points as teammates?",
+        "Which of Button or Hamilton did better when they shared McLaren?",
         "Who finished ahead more often, Norris or Ricciardo at McLaren?",
         "Compare Hamilton and Rosberg as teammates",
         "Head to head between Vettel and Webber",
@@ -42,6 +47,9 @@ EXAMPLES = {
         "Did Perez outperform Verstappen at Red Bull?",
     ],
     "race_circuit_facts": [
+        "Who has the most wins at Monza?",
+        "Which driver has won the most races at the Hungaroring?",
+        "All-time winningest driver at Suzuka",
         "Who won the 2019 German Grand Prix?",
         "Who was on the podium at the 2008 Monaco Grand Prix?",
         "How many Grands Prix have been held at Silverstone?",
@@ -52,6 +60,8 @@ EXAMPLES = {
         "Tell me about the Spa-Francorchamps circuit",
     ],
     "qualifying_grid": [
+        "Who made up the most places on race day at the 2019 Hungarian Grand Prix?",
+        "Largest number of positions gained from the grid in Brazil in 2018",
         "Which driver gained the most places from the grid at Monza in 2021?",
         "Who took pole position at the 2015 Hungarian Grand Prix?",
         "How many poles does Hamilton have?",
@@ -71,6 +81,14 @@ EXAMPLES = {
         "Show me the pit stop times for the 2020 Italian Grand Prix",
     ],
     "season_history": [
+        "Number of drivers who competed in the 1995 Formula 1 season",
+        "How many different drivers raced in the 2001 Formula 1 season?",
+        "Most race wins by a team in the 2013 season",
+        "Which constructor had the most victories in the 2011 season?",
+        "How many drivers took part in the 2005 championship?",
+        "How many drivers entered the 1988 season?",
+        "Which team had the most wins during the 2015 season?",
+        "Which constructor took the most victories in 2008?",
         "Which drivers changed teams between 2020 and 2021?",
         "Who led the championship in 2016?",
         "Who was the world champion in 2009?",
@@ -81,6 +99,8 @@ EXAMPLES = {
         "Which team did each driver move to in 2019?",
     ],
     "driver_profile": [
+        "How many Grands Prix has Webber started in his career?",
+        "How many race starts does Massa have in total?",
         "What nationality is Lando Norris?",
         "When was Fernando Alonso born?",
         "What is Verstappen's driver number?",

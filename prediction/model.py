@@ -7,10 +7,11 @@ Expected files in the model/ directory (created by save_model.py run in Kaggle):
                                    TREE_FEATURES, ENCODE, M
 
 pit-lane start convention (from M1 feature engineering):
-    grid_filled = 0 and grid_is_zero = 1 for pit-lane starts.
-    At inference, if the caller passes grid_filled=0 and omits grid_is_zero,
-    grid_is_zero is inferred as 1. No background-sample rows have grid_is_zero=1,
-    so the model's behaviour on pit-lane starts is extrapolation.
+    M1 sets grid_filled = last_slot + 1 (NEVER 0) and grid_is_zero = 1.
+    grid_filled is therefore always >= 1; the FEATURE_RANGES lower bound is 1.
+    At inference, if the caller sets grid_is_zero=1 and omits grid_filled,
+    grid_filled is copied from quali_pos.  No background-sample rows have
+    grid_is_zero=1, so the model's behaviour on pit-lane starts is extrapolation.
 
 target encoding keys:
     te_stats is keyed by Python int. Numpy ints and numeric strings are coerced
@@ -23,7 +24,9 @@ background sample is ~0.34 versus a real podium rate of ~13.5%.
 
 from __future__ import annotations
 
+import hashlib
 import os
+import threading
 
 import joblib
 import numpy as np
@@ -33,6 +36,25 @@ try:
     from xgboost import XGBClassifier
 except ImportError as exc:
     raise ImportError("xgboost is required: pip install xgboost") from exc
+
+
+def strict_id(value) -> int:
+    """Convert an entity ID to int without silent truncation.
+
+    Accepts ints (incl. numpy ints), integral floats (3.0) and digit strings.
+    Rejects bool, NaN, 3.7, "3.7" and anything else with ValueError.
+    """
+    if isinstance(value, (bool, np.bool_)):
+        raise ValueError(f"ID must not be a boolean: {value!r}")
+    if isinstance(value, (int, np.integer)):
+        return int(value)
+    if isinstance(value, (float, np.floating)):
+        if np.isfinite(value) and float(value).is_integer():
+            return int(value)
+        raise ValueError(f"ID must be a whole number: {value!r}")
+    if isinstance(value, str) and value.strip().lstrip("-").isdigit():
+        return int(value.strip())
+    raise ValueError(f"ID must be a whole number: {value!r}")
 
 
 class ModelNotFoundError(FileNotFoundError):
@@ -50,8 +72,11 @@ class ModelLoader:
     """
 
     def __init__(self, model_dir: str = "model"):
-        model_path  = os.path.join(model_dir, "xgb_model.json")
-        params_path = os.path.join(model_dir, "inference_params.pkl")
+        # Store the absolute path so global importance can find background files
+        # from any working directory.
+        self.model_dir = os.path.abspath(model_dir)
+        model_path  = os.path.join(self.model_dir, "xgb_model.json")
+        params_path = os.path.join(self.model_dir, "inference_params.pkl")
 
         for path in (model_path, params_path):
             if not os.path.exists(path):
@@ -80,8 +105,13 @@ class ModelLoader:
             for id_col, raw in self._te_stats_raw.items()
         }
 
-        # Cache for TreeExplainer (populated on first SHAP call)
+        # Cache for TreeExplainer (populated on first SHAP call; guarded for threads)
         self._explainer = None
+        self._explainer_lock = threading.Lock()
+
+        # Fingerprint of the model file; used to detect a stale global_importance.json
+        with open(model_path, "rb") as fh:
+            self.model_hash = hashlib.sha256(fh.read()).hexdigest()[:16]
 
     # ------------------------------------------------------------------
     def _is_missing(self, v) -> bool:
@@ -106,10 +136,11 @@ class ModelLoader:
 
     def get_explainer(self):
         """Return a cached shap.TreeExplainer, building it once."""
-        if self._explainer is None:
-            import shap
-            self._explainer = shap.TreeExplainer(self.model)
-        return self._explainer
+        with self._explainer_lock:
+            if self._explainer is None:
+                import shap
+                self._explainer = shap.TreeExplainer(self.model)
+            return self._explainer
 
     # ------------------------------------------------------------------
     def _build_row(self, record: dict) -> tuple:
@@ -158,8 +189,9 @@ class ModelLoader:
         # grid_is_zero: 1 when original grid slot was 0 (pit-lane start)
         giz = rec.get("grid_is_zero")
         if self._is_missing(giz):
-            # Infer: grid_filled=0 means pit-lane start
-            giz = int(g == 0.0)
+            # M1 never produces grid_filled = 0 (pit-lane starts are last_slot+1 with
+            # grid_is_zero=1), so it cannot be inferred from the grid; default to 0.
+            giz = 0
 
         rec["grid_filled"]    = g
         rec["quali_pos"]      = q
@@ -175,10 +207,10 @@ class ModelLoader:
                 entity_id = None
                 if raw_id is not None:
                     try:
-                        entity_id = int(raw_id)
-                    except (ValueError, TypeError):
+                        entity_id = strict_id(raw_id)
+                    except ValueError:
                         filled.append(
-                            f"{_label(te_col)} (non-numeric {id_col}: "
+                            f"{_label(te_col)} (invalid {id_col} {raw_id!r}: "
                             "overall podium rate used)"
                         )
                 te_value = self._target_encode(id_col, entity_id)

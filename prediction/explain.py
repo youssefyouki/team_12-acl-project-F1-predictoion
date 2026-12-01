@@ -1,54 +1,63 @@
 """
-prediction/explain.py — SHAP explanations + graph-grounded context.
+prediction/explain.py - SHAP explanations + graph-grounded context.
 
 Public functions:
 
     shap_explanation(model_loader, record)
-        → {shap_values, feature_names, feature_values, base_value,
-           top_positive, top_negative, waterfall_fig, bar_fig,
-           global_importance}
+        -> {shap_values, feature_names, feature_values, base_value,
+            top_positive, top_negative, waterfall_fig, bar_fig,
+            global_importance, global_importance_source}
 
     build_explanation_context(prediction_result, shap_result, graph_facts, ...)
-        → dict ready to pass to the LLM explanation prompt
+        -> dict ready to pass to the LLM explanation prompt
 
     build_explanation_prompt(ctx)
-        → str (three-part prompt: Persona / Context / Task)
+        -> str (three-part prompt: Persona / Context / Task)
 
 SCORE NOTE
 ----------
 Scores are NOT calibrated probabilities. The model was trained with
-scale_pos_weight = 6.39.  All UI text must say "model score", not "probability".
+scale_pos_weight = 6.39. UI text must say "model score", not "probability".
+The prompt prints the score on a 0-1 scale (0.724), never as a percentage.
 
-GLOBAL SHAP NOTE
-----------------
-Global importance is computed once per process from model/shap_background.npy
-(200 training rows) and cached in _GLOBAL_IMPORTANCE.  It shows the model's
-average reliance, not causation.
+GLOBAL IMPORTANCE
+-----------------
+Mean |SHAP| over model/shap_background.npy (200 pre-2020 training rows). The
+result is cached in model/global_importance.json together with the SHA-256
+prefix of xgb_model.json; a file written for a different model is ignored and
+recomputed. global_importance_source is one of
+    "background-sample (200 rows)"  computed now from the background sample
+    "global_importance.json"        read from the (non-stale) cache file
+    "unavailable"                   neither file exists
+It describes the model's reliance, not causation.
+
+FIGURES
+-------
+Built with matplotlib.figure.Figure (no pyplot state), so several Streamlit
+threads can render at once. Labels are the plain-English names in model._LABELS.
 """
 
 from __future__ import annotations
 
 import io
+import json
 import logging
 import os
-from functools import lru_cache
 from typing import Optional
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import numpy as np
-
-try:
-    import shap
-except ImportError as exc:
-    raise ImportError("shap is required: pip install shap") from exc
+from matplotlib.backends.backend_agg import FigureCanvasAgg
+from matplotlib.figure import Figure
 
 from .model import ModelLoader, _LABELS
 
 log = logging.getLogger(__name__)
 
-# Cache: {model_dir: list[dict]}  — computed once per process
+SRC_BACKGROUND = "background-sample (200 rows)"
+SRC_JSON = "global_importance.json"
+SRC_NONE = "unavailable"
+
+# Cache: {id(model): (list[dict], source)}  - computed once per process
 _GLOBAL_IMPORTANCE: dict = {}
 
 
@@ -56,152 +65,163 @@ def _label(feat: str) -> str:
     return _LABELS.get(feat, feat)
 
 
-def _load_global_importance(loader: ModelLoader) -> list:
-    """
-    Compute mean |SHAP| over model/shap_background.npy and return the top-5
-    features with their mean absolute SHAP values.
-
-    Result is cached in _GLOBAL_IMPORTANCE keyed by the model's id() so it
-    is computed at most once per process.
-    """
+def _load_global_importance(loader: ModelLoader) -> tuple:
+    """Return (top5 list, source). See the module docstring for the sources."""
     key = id(loader.model)
     if key in _GLOBAL_IMPORTANCE:
         return _GLOBAL_IMPORTANCE[key]
 
-    # Locate shap_background.npy next to xgb_model.json
-    # ModelLoader stores model_dir as the prefix of the model path
-    # We infer it from the explainer's training data path heuristic.
-    # Fall back to model/ if the file is not found.
-    bg_path = os.path.join("model", "shap_background.npy")
+    model_dir = getattr(loader, "model_dir", "model")
+    model_hash = getattr(loader, "model_hash", None)
+    json_path = os.path.join(model_dir, "global_importance.json")
+
+    if os.path.exists(json_path):
+        try:
+            with open(json_path, encoding="utf-8") as f:
+                blob = json.load(f)
+            if (isinstance(blob, dict) and blob.get("model_sha256") == model_hash
+                    and isinstance(blob.get("features"), list)):
+                _GLOBAL_IMPORTANCE[key] = (blob["features"], SRC_JSON)
+                return _GLOBAL_IMPORTANCE[key]
+            log.warning("global_importance.json does not match this model file; "
+                        "ignoring it and recomputing.")
+        except Exception as exc:  # noqa: BLE001
+            log.warning("Could not read global_importance.json: %s", exc)
+
+    bg_path = os.path.join(model_dir, "shap_background.npy")
     if not os.path.exists(bg_path):
-        log.warning("shap_background.npy not found; global importance not available.")
-        _GLOBAL_IMPORTANCE[key] = []
-        return []
+        log.warning("shap_background.npy not found in %s; global importance unavailable.",
+                    model_dir)
+        _GLOBAL_IMPORTANCE[key] = ([], SRC_NONE)
+        return _GLOBAL_IMPORTANCE[key]
 
     try:
         bg = np.load(bg_path)
-        explainer = loader.get_explainer()
-        shap_obj  = explainer(bg)
-        mean_abs  = np.mean(np.abs(shap_obj.values), axis=0)
-        ranked    = np.argsort(mean_abs)[::-1]
-        result = [
+        shap_obj = loader.get_explainer()(bg)
+        mean_abs = np.mean(np.abs(shap_obj.values), axis=0)
+        ranked = np.argsort(mean_abs)[::-1]
+        top = [
             {
                 "feature": loader.tree_features[i],
-                "label":   _label(loader.tree_features[i]),
+                "label": _label(loader.tree_features[i]),
                 "mean_abs_shap": round(float(mean_abs[i]), 4),
             }
             for i in ranked[:5]
         ]
-        _GLOBAL_IMPORTANCE[key] = result
-        return result
+        try:
+            with open(json_path, "w", encoding="utf-8") as f:
+                json.dump({"source": SRC_BACKGROUND, "model_sha256": model_hash,
+                           "features": top}, f, indent=2)
+        except OSError:
+            pass
+        _GLOBAL_IMPORTANCE[key] = (top, SRC_BACKGROUND)
     except Exception as exc:  # noqa: BLE001
         log.warning("Could not compute global SHAP importance: %s", exc)
-        _GLOBAL_IMPORTANCE[key] = []
-        return []
+        _GLOBAL_IMPORTANCE[key] = ([], SRC_NONE)
+    return _GLOBAL_IMPORTANCE[key]
 
 
-# ── SHAP explanation ──────────────────────────────────────────────────────────
+# -- SHAP explanation ---------------------------------------------------------
 
 def shap_explanation(loader: ModelLoader, record: dict) -> dict:
     """
-    Compute SHAP values for one record using TreeExplainer.
+    SHAP values for one record (TreeExplainer).
 
-    Uses loader.feature_array() which shares _build_row() with predict(),
-    so the SHAP row is always identical to what the model scored.
+    Uses loader.feature_array(), which shares _build_row() with predict(), so the
+    SHAP row is identical to what the model scored.
 
-    Returns
-    -------
-    dict:
-        shap_values      list[float]       (n_features,)
-        feature_names    list[str]
-        feature_values   list[float]       the imputed values used by predict()
-        base_value       float             model's average output (log-odds)
-        top_positive     list[dict]        top-3 pushing score UP
-        top_negative     list[dict]        top-3 pushing score DOWN
-        global_importance list[dict]       top-5 mean-|SHAP| features (cached)
-        waterfall_fig    bytes             PNG bytes of the waterfall plot
-        bar_fig          bytes             PNG bytes of the bar chart
+    Returns a dict with: shap_values, feature_names, feature_values, base_value
+    (log-odds), top_positive / top_negative (top 3, each {feature,label,value,shap}),
+    global_importance (top 5), global_importance_source, waterfall_fig and bar_fig
+    (PNG bytes).
     """
     X, feature_names = loader.feature_array(record)
 
-    explainer  = loader.get_explainer()
-    shap_obj   = explainer(X)
-    sv         = shap_obj.values[0]
+    shap_obj = loader.get_explainer()(X)
+    sv = shap_obj.values[0]
     base_value = float(shap_obj.base_values[0])
-    feat_vals  = X[0].tolist()
+    feat_vals = X[0].tolist()
 
-    # Rank contributions
     ranked = sorted(enumerate(sv), key=lambda t: t[1], reverse=True)
-    top_positive = [
-        {
-            "feature": feature_names[i],
-            "label":   _label(feature_names[i]),
-            "value":   float(feat_vals[i]),
-            "shap":    round(float(sv[i]), 4),
-        }
-        for i, _ in ranked if sv[i] > 0
-    ][:3]
-    top_negative = [
-        {
-            "feature": feature_names[i],
-            "label":   _label(feature_names[i]),
-            "value":   float(feat_vals[i]),
-            "shap":    round(float(sv[i]), 4),
-        }
-        for i, _ in reversed(ranked) if sv[i] < 0
-    ][:3]
 
-    global_imp = _load_global_importance(loader)
+    def _entry(i):
+        return {"feature": feature_names[i], "label": _label(feature_names[i]),
+                "value": float(feat_vals[i]), "shap": round(float(sv[i]), 4)}
+
+    top_positive = [_entry(i) for i, _ in ranked if sv[i] > 0][:3]
+    top_negative = [_entry(i) for i, _ in reversed(ranked) if sv[i] < 0][:3]
+
+    global_imp, global_src = _load_global_importance(loader)
 
     return {
-        "shap_values":        sv.tolist(),
-        "feature_names":      feature_names,
-        "feature_values":     feat_vals,
-        "base_value":         round(base_value, 4),
-        "top_positive":       top_positive,
-        "top_negative":       top_negative,
-        "global_importance":  global_imp,
-        "waterfall_fig":      _waterfall_png(shap_obj),
-        "bar_fig":            _bar_png(sv, feature_names),
+        "shap_values": sv.tolist(),
+        "feature_names": feature_names,
+        "feature_values": feat_vals,
+        "base_value": round(base_value, 4),
+        "top_positive": top_positive,
+        "top_negative": top_negative,
+        "global_importance": global_imp,
+        "global_importance_source": global_src,
+        "waterfall_fig": _waterfall_png(sv, base_value, feat_vals, feature_names),
+        "bar_fig": _bar_png(sv, feature_names),
     }
 
 
-def _waterfall_png(shap_obj) -> bytes:
-    """Render a SHAP waterfall plot and return PNG bytes."""
-    shap.plots.waterfall(shap_obj[0], max_display=12, show=False)
-    fig = plt.gcf()
+def _png(fig: Figure) -> bytes:
+    FigureCanvasAgg(fig)
     buf = io.BytesIO()
     fig.savefig(buf, format="png", bbox_inches="tight", dpi=120)
-    plt.close(fig)
-    buf.seek(0)
-    return buf.read()
+    return buf.getvalue()
 
 
-def _bar_png(sv: np.ndarray, feature_names: list) -> bytes:
+def _waterfall_png(sv, base_value, feat_vals, feature_names, max_display: int = 12) -> bytes:
+    """Waterfall from the base value to the model output, in plain-English labels."""
+    order = np.argsort(np.abs(sv))[::-1]
+    shown = list(order[: max_display - 1])
+    rest = order[max_display - 1:]
+    items = [(f"{_label(feature_names[i])} = {feat_vals[i]:.3g}", float(sv[i])) for i in shown]
+    if len(rest):
+        items.append((f"{len(rest)} other features", float(sum(sv[i] for i in rest))))
+    items = items[::-1]                      # smallest at the bottom, largest on top
+
+    fig = Figure(figsize=(8.5, 0.45 * len(items) + 1.8))
+    ax = fig.add_subplot(111)
+    cum = base_value
+    for y, (label, v) in enumerate(items):
+        ax.barh(y, v, left=cum, color="#d73027" if v > 0 else "#4575b4")
+        ax.text(max(cum, cum + v), y, f" {v:+.2f}", va="center", ha="left", fontsize=8)
+        cum += v
+    ax.axvline(base_value, color="grey", linestyle=":", linewidth=1)
+    ax.axvline(cum, color="black", linestyle="--", linewidth=1)
+    ax.set_yticks(range(len(items)))
+    ax.set_yticklabels([lab for lab, _ in items], fontsize=8)
+    ax.set_xlabel("model output (log-odds): from average %.2f to this prediction %.2f"
+                  % (base_value, cum))
+    ax.set_title("How each input moved the model score (red = toward podium)")
+    fig.tight_layout()
+    return _png(fig)
+
+
+def _bar_png(sv, feature_names) -> bytes:
     """Horizontal bar chart of |SHAP| values, coloured by direction."""
-    abs_sv  = np.abs(sv)
-    order   = np.argsort(abs_sv)[::-1][:12]
-    labels  = [feature_names[i] for i in order]
-    values  = [float(sv[i]) for i in order]
-    colors  = ["#d73027" if v > 0 else "#4575b4" for v in values]
+    order = np.argsort(np.abs(sv))[::-1][:12]
+    labels = [_label(feature_names[i]) for i in order]
+    values = [float(sv[i]) for i in order]
+    colors = ["#d73027" if v > 0 else "#4575b4" for v in values]
 
-    fig, ax = plt.subplots(figsize=(8, max(4, len(labels) * 0.4)))
+    fig = Figure(figsize=(8, max(4, len(labels) * 0.4)))
+    ax = fig.add_subplot(111)
     ax.barh(range(len(labels)), [abs(v) for v in values], color=colors)
     ax.set_yticks(range(len(labels)))
-    ax.set_yticklabels(labels)
+    ax.set_yticklabels(labels, fontsize=8)
     ax.invert_yaxis()
     ax.set_xlabel("SHAP value magnitude")
     ax.set_title("Feature contributions (red = toward podium, blue = away)")
     fig.tight_layout()
-
-    buf = io.BytesIO()
-    fig.savefig(buf, format="png", bbox_inches="tight", dpi=120)
-    plt.close(fig)
-    buf.seek(0)
-    return buf.read()
+    return _png(fig)
 
 
-# ── Explanation context builder ───────────────────────────────────────────────
+# -- Explanation context builder ----------------------------------------------
 
 def build_explanation_context(
     prediction: dict,
@@ -216,60 +236,63 @@ def build_explanation_context(
     """
     Assemble everything the LLM explanation prompt needs.
 
-    Parameters
-    ----------
-    prediction    output of ModelLoader.predict()
-    shap_result   output of shap_explanation()
-    graph_facts   optional dict:
-                    driver_at_circuit   list[dict] from retrieval (may be [])
-                    constructor_reliability list[dict] from retrieval
-    actual_finish optional int: actual finish position if the race is in the past
+    graph_facts (optional) keys: driver_at_circuit (rows), driver_at_circuit_ran
+    (bool), constructor_reliability (rows).
+    actual_finish: actual finish position when the race is in the past.
     """
     ctx: dict = {
-        "driver":           driver_name,
-        "constructor":      constructor_name,
-        "circuit":          circuit_name,
-        "race":             race_name,
-        "podium_score":     prediction["podium_score"],
+        "driver": driver_name,
+        "constructor": constructor_name,
+        "circuit": circuit_name,
+        "race": race_name,
+        "podium_score": prediction["podium_score"],
         "predicted_podium": bool(prediction["predicted_podium"]),
-        "threshold":        prediction["threshold"],
-        # filled_in already uses plain-English labels (from _build_row)
-        "filled_in":        prediction["filled_in"],
-        "top_positive":     shap_result["top_positive"],   # each has {feature,label,value,shap}
-        "top_negative":     shap_result["top_negative"],
+        "threshold": prediction["threshold"],
+        "filled_in": prediction["filled_in"],
+        "top_positive": shap_result["top_positive"],
+        "top_negative": shap_result["top_negative"],
         "global_importance": shap_result["global_importance"],
-        "base_value":       shap_result["base_value"],
+        "global_importance_source": shap_result.get("global_importance_source", SRC_NONE),
+        "base_value": shap_result["base_value"],
     }
 
     if actual_finish is not None:
         ctx["actual_finish"] = actual_finish
+        actual_podium = actual_finish <= 3
+        if actual_podium != ctx["predicted_podium"]:
+            ctx["prediction_mismatch"] = (
+                "The model's prediction did not match the actual result "
+                "(predicted %s, actual finish P%d)."
+                % ("a podium" if ctx["predicted_podium"] else "no podium", actual_finish)
+            )
 
-    # Graph facts
+    # driver_at_circuit_ran: True -> query ran (rows may be []); False/absent -> skipped/failed
     if graph_facts is not None:
         drv_rows = graph_facts.get("driver_at_circuit", [])
+        drv_ran = graph_facts.get("driver_at_circuit_ran", False)
         if drv_rows:
             r = drv_rows[0]
             ctx["driver_circuit_history"] = {
-                "circuit":    r.get("circuit", circuit_name),
-                "starts":     r.get("starts", 0),
+                "circuit": r.get("circuit", circuit_name),
+                "starts": r.get("starts", 0),
                 "avg_finish": r.get("avg_finish"),
-                "wins":       r.get("wins", 0),
-                "podiums":    r.get("podiums", 0),
-                "note":       "restricted to races before this event",
+                "wins": r.get("wins", 0),
+                "podiums": r.get("podiums", 0),
+                "note": "restricted to races before this event",
             }
-        else:
+        elif drv_ran:
             ctx["driver_circuit_history"] = {
-                "note": f"No earlier starts for {driver_name} at {circuit_name} in the graph."
+                "note": "No earlier starts for %s at %s in the graph." % (driver_name, circuit_name)
             }
 
         con_rows = graph_facts.get("constructor_reliability", [])
         if con_rows:
             r = con_rows[0]
             ctx["constructor_reliability"] = {
-                "constructor":     r.get("constructor", constructor_name),
-                "entries":         r.get("entries"),
+                "constructor": r.get("constructor", constructor_name),
+                "entries": r.get("entries"),
                 "reliability_pct": r.get("reliability_pct"),
-                "scope_note":      (
+                "scope_note": (
                     "Counts all classified finishes (including crashes) "
                     "excluding DNS/DNQ/DNP. Restricted to races before this event."
                 ),
@@ -278,103 +301,112 @@ def build_explanation_context(
     return ctx
 
 
-# ── LLM explanation prompt builder ───────────────────────────────────────────
+# -- LLM explanation prompt builder -------------------------------------------
+
+def _global_block(ctx: dict) -> str:
+    imp = ctx.get("global_importance")
+    src = ctx.get("global_importance_source", SRC_NONE)
+    if not imp or src == SRC_NONE:
+        return "\nGlobal feature importance is not available for this model."
+    names = ", ".join(c["label"] for c in imp)
+    if src == SRC_BACKGROUND:
+        where = "On a 200-row sample of training races"
+    else:
+        where = "According to the saved global-importance file"
+    return ("\n%s the model relied most on: %s. "
+            "(This describes the model's reliance, not causation.)" % (where, names))
+
 
 def build_explanation_prompt(ctx: dict) -> str:
-    """
-    Render the explanation context into the structured prompt string
-    that is passed to the LLM (Member 3's layer).
-
-    Three-part structure: Persona / Context / Task.
-    """
-    score_pct = round(ctx["podium_score"] * 100, 1)
-    verdict   = "PODIUM" if ctx["predicted_podium"] else "NOT ON PODIUM"
+    """Render the context into the three-part prompt (Persona / Context / Task)."""
+    verdict = "PODIUM" if ctx["predicted_podium"] else "NOT ON PODIUM"
 
     pos_lines = "\n".join(
-        f"  • {c['label']} (value {c['value']}, SHAP {c['shap']:+.4f})"
-        for c in ctx["top_positive"]
-    )
+        "  * %s (value %s, SHAP %+.4f)" % (c["label"], c["value"], c["shap"])
+        for c in ctx["top_positive"])
     neg_lines = "\n".join(
-        f"  • {c['label']} (value {c['value']}, SHAP {c['shap']:+.4f})"
-        for c in ctx["top_negative"]
-    )
+        "  * %s (value %s, SHAP %+.4f)" % (c["label"], c["value"], c["shap"])
+        for c in ctx["top_negative"])
 
-    filled = (
-        "No features were estimated."
-        if not ctx.get("filled_in")
-        else "Estimated features: " + "; ".join(ctx["filled_in"]) + "."
-    )
+    filled = ("No features were estimated." if not ctx.get("filled_in")
+              else "Estimated features: " + "; ".join(ctx["filled_in"]) + ".")
 
-    # Global importance block
-    global_block = ""
-    if ctx.get("global_importance"):
-        gf_names = ", ".join(c["label"] for c in ctx["global_importance"])
-        global_block = (
-            f"\nAcross the training sample the model relied most on: {gf_names}. "
-            "(This describes the model's reliance, not causation.)"
-        )
-
-    # Graph facts block
     graph_block = ""
     dch = ctx.get("driver_circuit_history")
     if dch:
         if "starts" in dch:
             graph_block += (
-                f"\nDriver's record at {dch.get('circuit', ctx['circuit'])} "
-                f"(before this race): {dch['starts']} starts, "
-                f"avg finish {dch['avg_finish']}, "
-                f"{dch['wins']} win(s), {dch['podiums']} podium(s)."
-            )
+                "\nDriver's record at %s (before this race): %s starts, avg finish %s, "
+                "%s win(s), %s podium(s)."
+                % (dch.get("circuit", ctx["circuit"]), dch["starts"], dch["avg_finish"],
+                   dch["wins"], dch["podiums"]))
         else:
-            graph_block += f"\n{dch.get('note', '')}"
+            graph_block += "\n" + dch.get("note", "")
+    elif "driver_circuit_history" not in ctx:
+        graph_block += "\nGraph facts (driver circuit history) were not available for this prediction."
 
     cr = ctx.get("constructor_reliability")
     if cr:
         graph_block += (
-            f"\nConstructor finish rate (before this race): "
-            f"{cr['reliability_pct']}% from {cr['entries']} entries "
-            f"({cr.get('scope_note', 'all causes of retirement counted')})."
-        )
+            "\nConstructor finish rate (before this race): %s%% from %s entries (%s)."
+            % (cr["reliability_pct"], cr["entries"],
+               cr.get("scope_note", "all causes of retirement counted")))
 
     actual_line = ""
     if "actual_finish" in ctx:
-        actual_line = f"\nActual race finish: P{ctx['actual_finish']}."
+        actual_line = "\nActual race finish: P%d." % ctx["actual_finish"]
+    mismatch_line = ""
+    mismatch_rule = ""
+    if ctx.get("prediction_mismatch"):
+        mismatch_line = "\n" + ctx["prediction_mismatch"]
+        mismatch_rule = (
+            "\n7. The prediction did not match the actual result. Say so plainly in one "
+            "sentence and do NOT invent reasons for the difference; only describe what the "
+            "model relied on.")
 
-    prompt = f"""You are an expert Formula 1 analyst explaining a podium-score model to a fan.
+    prompt = """You are an expert Formula 1 analyst explaining a podium-score model to a fan.
 
 CONTEXT
 -------
-Driver      : {ctx['driver']}
-Constructor : {ctx['constructor']}
-Circuit     : {ctx['circuit']}
-Race        : {ctx['race']}
-Model score : {score_pct}%  (NOTE: this is a model score, not a calibrated probability;
-              the model was trained with class weighting so scores are higher than
-              the real ~13.5% podium rate)
-Predicted result : {verdict}  (threshold {ctx['threshold']:.4f})
-{filled}{actual_line}
-{global_block}
+Driver      : %(driver)s
+Constructor : %(constructor)s
+Circuit     : %(circuit)s
+Race        : %(race)s
+Model score : %(score).3f  (scale 0 to 1; NOTE: this is a model score, not a calibrated
+              probability. The model was trained with class weighting, so scores run
+              higher than the real ~13.5%% podium rate)
+Predicted result : %(verdict)s  (threshold %(thr).4f)
+%(filled)s%(actual)s%(mismatch)s
+%(global)s
 
 FEATURES THAT PUSHED THE SCORE UP (model relied on these toward a podium):
-{pos_lines or "  (none)"}
+%(pos)s
 
 FEATURES THAT PUSHED THE SCORE DOWN (model relied on these away from a podium):
-{neg_lines or "  (none)"}
-{graph_block}
+%(neg)s
+%(graph)s
 
 TASK
 ----
-Write 3–4 sentences explaining this prediction to a non-technical Formula 1 fan.
+Write 3-4 sentences explaining this prediction to a non-technical Formula 1 fan.
 Rules you must follow:
 1. Name the top features and say whether they pushed the score up or down.
 2. Describe magnitude in plain language ("strongly", "slightly", etc.) based on the
    SHAP values, but do NOT quote the raw SHAP numbers to the fan.
-3. Do NOT say a feature "caused" the podium or miss — the model relied on that
+3. Do NOT say a feature "caused" the podium or miss - the model relied on that
    feature; it may not reflect what actually happened.
-4. Do NOT say "probability" — say "model score" or "model prediction".
+4. Do NOT say "probability" - say "model score" or "model prediction".
 5. Use only the numbers and facts given in this context. Do not invent lap times,
    points totals, or other facts.
 6. If features were estimated, say that some inputs were not available and
-   default values were used.
-"""
+   default values were used.%(rule7)s
+""" % {
+        "driver": ctx["driver"], "constructor": ctx["constructor"],
+        "circuit": ctx["circuit"], "race": ctx["race"],
+        "score": ctx["podium_score"], "verdict": verdict, "thr": ctx["threshold"],
+        "filled": filled, "actual": actual_line, "mismatch": mismatch_line,
+        "global": _global_block(ctx),
+        "pos": pos_lines or "  (none)", "neg": neg_lines or "  (none)",
+        "graph": graph_block, "rule7": mismatch_rule,
+    }
     return prompt.strip()

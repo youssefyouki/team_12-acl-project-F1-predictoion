@@ -26,8 +26,19 @@ from __future__ import annotations
 import logging
 import os
 
-from neo4j import GraphDatabase
-from neo4j.exceptions import ServiceUnavailable  # re-exported for callers
+
+
+class _NeverRaised(Exception):
+    """Placeholder so `except ServiceUnavailable` never swallows unrelated errors."""
+
+
+try:
+    from neo4j import GraphDatabase
+    from neo4j.exceptions import AuthError, ServiceUnavailable  # re-exported for callers
+except ImportError:
+    GraphDatabase = None          # type: ignore[assignment]
+    ServiceUnavailable = _NeverRaised  # type: ignore[assignment,misc]
+    AuthError = _NeverRaised           # type: ignore[assignment,misc]
 
 log = logging.getLogger(__name__)
 
@@ -51,6 +62,10 @@ class GraphRunner:
     """Thin wrapper around a Neo4j driver.  One instance per app session."""
 
     def __init__(self, config_path: str | None = None):
+        if GraphDatabase is None:
+            raise ImportError(
+                "neo4j is required to use GraphRunner: pip install neo4j"
+            )
         if config_path is None:
             # Walk up from this file's directory looking for config.txt
             here = os.path.dirname(os.path.abspath(__file__))
@@ -70,6 +85,12 @@ class GraphRunner:
         self._driver = GraphDatabase.driver(
             cfg["URI"], auth=(cfg["USERNAME"], cfg["PASSWORD"])
         )
+        # The driver connects lazily; fail here, not on the first query.
+        try:
+            self._driver.verify_connectivity()
+        except Exception:
+            self._driver.close()
+            raise
         log.debug("GraphRunner connected to %s", cfg["URI"])
 
     # ------------------------------------------------------------------
@@ -79,7 +100,8 @@ class GraphRunner:
         Uses session.execute_read() to declare read-only intent, which allows
         routing to read replicas in a cluster and prevents accidental writes.
 
-        Raises ServiceUnavailable when Neo4j is not reachable.
+        Raises ServiceUnavailable when Neo4j is not reachable and AuthError when
+        the credentials in config.txt are wrong.
         """
         params = params or {}
 

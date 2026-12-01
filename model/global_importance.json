@@ -1,0 +1,31 @@
+{
+  "source": "background-sample (200 rows)",
+  "model_sha256": "72aca59987741d43",
+  "features": [
+    {
+      "feature": "quali_pos",
+      "label": "qualifying position",
+      "mean_abs_shap": 0.7979
+    },
+    {
+      "feature": "grid_filled",
+      "label": "starting grid position",
+      "mean_abs_shap": 0.6419
+    },
+    {
+      "feature": "constructor_podium_rate_5_filled",
+      "label": "constructor podium rate (last 5 races)",
+      "mean_abs_shap": 0.2303
+    },
+    {
+      "feature": "constructor_te",
+      "label": "constructor historical podium rate",
+      "mean_abs_shap": 0.1879
+    },
+    {
+      "feature": "driver_podium_rate_5_filled",
+      "label": "driver podium rate (last 5 races)",
+      "mean_abs_shap": 0.1205
+    }
+  ]
+}

@@ -6,6 +6,10 @@ Each public function:
   - returns (cypher_str, params_dict, is_graphical, description_str)
   - raises ValueError if the entity combination cannot produce a sensible query
 
+Variants (entities["variant"], optional): race_circuit_facts "location"/"most_wins";
+driver_profile "teams"; season_history "driver_count"/"constructor_wins";
+qualifying_grid "poles"/"q3"; head_to_head "teammates" (default = same race, any team).
+
 is_graphical=True  → result rows contain node records; Streamlit shows a graph.
 is_graphical=False → result rows are aggregations (counts, averages, sums).
 
@@ -22,11 +26,38 @@ Relationship directions match the Milestone 2 schema exactly:
   (PitStop)   -[:FOR_RACE]->     (Race)
   (PitStop)   -[:BY_DRIVER]->    (Driver)
 
+Graphical templates (is_graphical=True) and what to draw
+--------------------------------------------------------
+Every row carries the node IDs below, so Member 4 can build the subgraph from
+the returned rows alone:
+
+  column          node label     joined to the Result node by
+  result_id       Result         (the row itself)
+  driver_id       Driver         (Result)-[:BY_DRIVER]->(Driver)
+  constructor_id  Constructor    (Result)-[:FOR_CONSTRUCTOR]->(Constructor)
+  race_id         Race           (Result)-[:FOR_RACE]->(Race)
+  circuit_id      Circuit        (Race)-[:AT_CIRCUIT]->(Circuit)
+
+  template (route)                              ID columns returned
+  podium: race id / GP name + year /            result_id, driver_id, constructor_id,
+          circuit + year                        race_id, circuit_id
+  circuit race list (circuit only)              race_id, circuit_id, and for the winner
+                                                driver_id + result_id (null if no winner)
+
+All other templates return aggregates (counts, averages, sums) with no per-row
+node IDs; they are is_graphical=False and are shown as tables.
+
 User text is NEVER concatenated into a Cypher string; only $params are used.
 Every query ends with LIMIT or an aggregation to keep the LLM context small.
 """
 
 from __future__ import annotations
+
+# ID columns every graphical template returns (see module docstring).
+GRAPHICAL_COLUMNS = {
+    "podium": ["result_id", "driver_id", "constructor_id", "race_id", "circuit_id"],
+    "circuit_races": ["race_id", "circuit_id", "driver_id", "result_id"],
+}
 
 # ── Cypher strings ────────────────────────────────────────────────────────────
 # Named _Q_<INTENT>_<VARIANT> so they are easy to grep.
@@ -57,6 +88,18 @@ RETURN d.forename + ' ' + d.surname AS driver,
        sum(res.points)                                                    AS total_points,
        sum(CASE WHEN res.position = 1   THEN 1 ELSE 0 END)               AS wins,
        sum(CASE WHEN res.positionOrder <= 3 THEN 1 ELSE 0 END)           AS podiums
+"""
+
+_Q_DRV_RACE = """
+MATCH (res:Result)-[:FOR_RACE]->(r:Race {raceId: $raceId}),
+      (res)-[:BY_DRIVER]->(d:Driver {driverId: $driverId})
+RETURN d.forename + ' ' + d.surname AS driver,
+       r.name                 AS race_name,
+       r.year                 AS year,
+       res.positionOrder      AS finish_position,
+       res.grid               AS grid_position,
+       res.points             AS points
+LIMIT 1
 """
 
 _Q_DRV_CIRCUIT = """
@@ -208,6 +251,33 @@ ORDER BY shared_races DESC
 LIMIT 10
 """
 
+_Q_H2H_SAME_RACE = """
+MATCH (ra:Result)-[:BY_DRIVER]->(da:Driver {driverId: $driverAId}),
+      (rb:Result)-[:BY_DRIVER]->(db:Driver {driverId: $driverBId}),
+      (ra)-[:FOR_RACE]->(r:Race)<-[:FOR_RACE]-(rb),
+      (r)-[:AT_CIRCUIT]->(c:Circuit),
+      (ra)-[:FOR_CONSTRUCTOR]->(cona:Constructor),
+      (rb)-[:FOR_CONSTRUCTOR]->(conb:Constructor)
+WHERE ($yearFrom IS NULL OR r.year >= $yearFrom)
+  AND ($yearTo   IS NULL OR r.year <= $yearTo)
+  AND ($circuitId IS NULL OR c.circuitId = $circuitId)
+RETURN da.forename + ' ' + da.surname  AS driver_a,
+       db.forename + ' ' + db.surname  AS driver_b,
+       count(DISTINCT r)               AS shared_races,
+       sum(CASE WHEN ra.positionOrder < rb.positionOrder THEN 1 ELSE 0 END) AS a_ahead,
+       sum(CASE WHEN rb.positionOrder < ra.positionOrder THEN 1 ELSE 0 END) AS b_ahead,
+       sum(CASE WHEN ra.position = 1 THEN 1 ELSE 0 END)                     AS a_wins,
+       sum(CASE WHEN rb.position = 1 THEN 1 ELSE 0 END)                     AS b_wins,
+       sum(CASE WHEN ra.positionOrder <= 3 THEN 1 ELSE 0 END)               AS a_podiums,
+       sum(CASE WHEN rb.positionOrder <= 3 THEN 1 ELSE 0 END)               AS b_podiums,
+       sum(ra.points)                                                        AS a_points,
+       sum(rb.points)                                                        AS b_points,
+       collect(DISTINCT cona.constructor_name)                               AS constructors_a,
+       collect(DISTINCT conb.constructor_name)                               AS constructors_b,
+       min(r.year) AS first_year,
+       max(r.year) AS last_year
+"""
+
 # ── 4. race_circuit_facts ─────────────────────────────────────────────────────
 
 _Q_RACE_PODIUM_BY_ID = """
@@ -216,7 +286,8 @@ MATCH (res:Result)-[:FOR_RACE]->(r:Race {raceId: $raceId}),
       (res)-[:FOR_CONSTRUCTOR]->(con:Constructor),
       (r)-[:AT_CIRCUIT]->(c:Circuit)
 WHERE res.positionOrder <= 3
-RETURN res.positionOrder       AS position,
+RETURN res.resultId            AS result_id,
+       res.positionOrder       AS position,
        d.forename + ' ' + d.surname AS driver,
        d.driverId              AS driver_id,
        con.constructor_name   AS constructor,
@@ -240,16 +311,19 @@ MATCH (res:Result)-[:FOR_RACE]->(r:Race),
 WHERE r.year = $year
   AND toLower(r.name) CONTAINS toLower($gpName)
   AND res.positionOrder <= 3
-RETURN res.positionOrder       AS position,
+RETURN res.resultId              AS result_id,
+       res.positionOrder         AS position,
        d.forename + ' ' + d.surname AS driver,
-       d.driverId              AS driver_id,
-       con.constructor_name   AS constructor,
-       r.name                 AS race_name,
-       r.year                 AS year,
-       toString(r.date)       AS date,
-       c.circuit_name         AS circuit,
-       c.circuit_country      AS country,
-       r.raceId               AS race_id
+       d.driverId                AS driver_id,
+       con.constructor_name     AS constructor,
+       con.constructorId        AS constructor_id,
+       r.name                   AS race_name,
+       r.year                   AS year,
+       toString(r.date)         AS date,
+       c.circuit_name           AS circuit,
+       c.circuit_country        AS country,
+       c.circuitId              AS circuit_id,
+       r.raceId                 AS race_id
 ORDER BY position
 LIMIT 3
 """
@@ -259,31 +333,40 @@ MATCH (res:Result)-[:FOR_RACE]->(r:Race)-[:AT_CIRCUIT]->(c:Circuit {circuitId: $
       (res)-[:BY_DRIVER]->(d:Driver),
       (res)-[:FOR_CONSTRUCTOR]->(con:Constructor)
 WHERE r.year = $year AND res.positionOrder <= 3
-RETURN res.positionOrder       AS position,
+RETURN res.resultId              AS result_id,
+       res.positionOrder         AS position,
        d.forename + ' ' + d.surname AS driver,
-       d.driverId              AS driver_id,
-       con.constructor_name   AS constructor,
-       r.name                 AS race_name,
-       r.year                 AS year,
-       toString(r.date)       AS date,
-       c.circuit_name         AS circuit,
-       c.circuit_country      AS country,
-       r.raceId               AS race_id
+       d.driverId                AS driver_id,
+       con.constructor_name     AS constructor,
+       con.constructorId        AS constructor_id,
+       r.name                   AS race_name,
+       r.year                   AS year,
+       toString(r.date)         AS date,
+       c.circuit_name           AS circuit,
+       c.circuit_country        AS country,
+       c.circuitId              AS circuit_id,
+       r.raceId                 AS race_id
 ORDER BY position
 LIMIT 3
 """
 
+# _Q_CIRCUIT_RACES — node IDs added so Member 4 can build a subgraph
+# Columns:  race_id (Race), circuit_id (Circuit), driver_id + result_id (winner only; may be null)
 _Q_CIRCUIT_RACES = """
 MATCH (r:Race)-[:AT_CIRCUIT]->(c:Circuit {circuitId: $circuitId})
 OPTIONAL MATCH (win:Result)-[:FOR_RACE]->(r)
 WHERE win.position = 1
 OPTIONAL MATCH (win)-[:BY_DRIVER]->(d:Driver)
-RETURN r.year       AS year,
-       r.name       AS race_name,
-       toString(r.date) AS date,
+RETURN r.year            AS year,
+       r.name            AS race_name,
+       r.raceId          AS race_id,
+       toString(r.date)  AS date,
        d.forename + ' ' + d.surname AS winner,
-       c.circuit_name   AS circuit,
-       c.circuit_country AS country
+       d.driverId        AS driver_id,
+       win.resultId      AS result_id,
+       c.circuit_name    AS circuit,
+       c.circuit_country AS country,
+       c.circuitId       AS circuit_id
 ORDER BY r.year DESC
 LIMIT 20
 """
@@ -297,6 +380,30 @@ RETURN c.circuit_name    AS circuit_name,
        c.lng             AS longitude,
        c.circuitId       AS circuit_id
 LIMIT 1
+"""
+
+_Q_CIRCUIT_RACE_COUNT = """
+MATCH (r:Race)-[:AT_CIRCUIT]->(c:Circuit {circuitId: $circuitId})
+RETURN c.circuit_name   AS circuit,
+       count(DISTINCT r) AS race_count,
+       min(r.year)       AS first_year,
+       max(r.year)       AS last_year
+"""
+
+_Q_QUALI_GAP = """
+MATCH (res:Result)-[:FOR_RACE]->(r:Race)-[:AT_CIRCUIT]->(c:Circuit),
+      (q:Qualifying)-[:FOR_RACE]->(r),
+      (res)-[:BY_DRIVER]->(d:Driver {driverId: $driverId}),
+      (q)-[:BY_DRIVER]->(d)
+WHERE res.grid > 0 AND q.position IS NOT NULL
+  AND ($circuitId IS NULL OR c.circuitId = $circuitId)
+  AND ($year IS NULL OR r.year = $year)
+RETURN d.forename + ' ' + d.surname AS driver,
+       CASE WHEN $circuitId IS NULL THEN 'all circuits' ELSE c.circuit_name END AS circuit,
+       count(res) AS races,
+       round(avg(toFloat(res.grid - q.position)), 2) AS avg_grid_gap,
+       sum(CASE WHEN res.grid > q.position THEN 1 ELSE 0 END) AS races_moved_back,
+       sum(CASE WHEN res.grid < q.position THEN 1 ELSE 0 END) AS races_moved_up
 """
 
 _Q_CIRCUIT_MOST_WINS = """
@@ -332,6 +439,22 @@ RETURN d.forename + ' ' + d.surname AS driver,
        collect(r.name) AS races_with_pole
 """
 
+_Q_QUALI_POLE_SITTER = """
+MATCH (q:Qualifying)-[:FOR_RACE]->(r:Race)-[:AT_CIRCUIT]->(c:Circuit {circuitId: $circuitId}),
+      (q)-[:BY_DRIVER]->(d:Driver),
+      (q)-[:FOR_CONSTRUCTOR]->(con:Constructor)
+WHERE r.year = $year AND q.position = 1
+RETURN d.forename + ' ' + d.surname AS driver,
+       d.driverId                   AS driver_id,
+       con.constructor_name         AS constructor,
+       con.constructorId            AS constructor_id,
+       r.name                       AS race_name,
+       r.year                       AS year,
+       r.raceId                     AS race_id
+ORDER BY r.date ASC
+LIMIT 5
+"""
+
 _Q_QUALI_Q3_SEASON = """
 MATCH (q:Qualifying)-[:FOR_RACE]->(r:Race),
       (q)-[:BY_DRIVER]->(d:Driver {driverId: $driverId})
@@ -354,6 +477,24 @@ RETURN d.forename + ' ' + d.surname AS driver,
        round(avg(toFloat(res.grid - res.positionOrder)), 2) AS avg_places_gained,
        sum(CASE WHEN res.grid > res.positionOrder THEN 1 ELSE 0 END) AS races_gained,
        sum(CASE WHEN res.grid < res.positionOrder THEN 1 ELSE 0 END) AS races_lost
+LIMIT 1
+"""
+
+# Year-filtered version: used when driver + circuit + year are all given
+_Q_QUALI_PLACES_CIRCUIT_YEAR = """
+MATCH (res:Result)-[:FOR_RACE]->(r:Race)-[:AT_CIRCUIT]->(c:Circuit {circuitId: $circuitId}),
+      (q:Qualifying)-[:FOR_RACE]->(r),
+      (res)-[:BY_DRIVER]->(d:Driver {driverId: $driverId}),
+      (q)-[:BY_DRIVER]->(d)
+WHERE res.grid > 0 AND q.position IS NOT NULL AND r.year = $year
+RETURN d.forename + ' ' + d.surname AS driver,
+       c.circuit_name     AS circuit,
+       r.year             AS year,
+       count(res)         AS races,
+       round(avg(toFloat(res.grid - res.positionOrder)), 2) AS avg_places_gained,
+       sum(CASE WHEN res.grid > res.positionOrder THEN 1 ELSE 0 END) AS races_gained,
+       sum(CASE WHEN res.grid < res.positionOrder THEN 1 ELSE 0 END) AS races_lost
+LIMIT 1
 """
 
 _Q_QUALI_GRID_RACE = """
@@ -431,6 +572,21 @@ RETURN d.forename + ' ' + d.surname AS driver,
        ps.milliseconds AS milliseconds
 ORDER BY ps.stop ASC
 LIMIT 20
+"""
+
+_Q_PIT_CONSTRUCTOR_SEASON = """
+MATCH (res:Result)-[:FOR_RACE]->(r:Race),
+      (res)-[:FOR_CONSTRUCTOR]->(con:Constructor {constructorId: $constructorId}),
+      (res)-[:BY_DRIVER]->(d:Driver)
+WHERE r.year = $year
+OPTIONAL MATCH (ps:PitStop)-[:FOR_RACE]->(r), (ps)-[:BY_DRIVER]->(d)
+WITH con, r, count(ps) AS stops
+WHERE stops > 0
+RETURN con.constructor_name AS constructor,
+       $year AS season,
+       count(r) AS races_with_pit_data,
+       sum(stops) AS total_pit_stops,
+       round(toFloat(sum(stops)) / count(r), 2) AS avg_stops_per_race
 """
 
 _Q_PIT_BUSIEST_SEASON = """
@@ -657,7 +813,15 @@ def driver_performance(entities: dict) -> tuple:
     year       = entities.get("year")
     year_from  = entities.get("year_from")
     year_to    = entities.get("year_to")
+    race_id    = entities.get("race")
 
+    if race_id and not circuit_id:
+        return (
+            _Q_DRV_RACE,
+            {"driverId": driver_id, "raceId": race_id},
+            False,
+            f"Driver {driver_id} result in race {race_id}",
+        )
     if circuit_id and year:
         return (
             _Q_DRV_CIRCUIT_YEAR,
@@ -735,7 +899,15 @@ def constructor_performance(entities: dict) -> tuple:
 
 
 def head_to_head(entities: dict) -> tuple:
-    """Compare two drivers."""
+    """Compare two drivers.
+
+    Variant key (entities["variant"]):
+      "teammates" - only races where both drove for the SAME constructor,
+                    grouped by team (the original behaviour)
+      (default)   - every race both started, whatever their teams; optional
+                    year / year range / circuit filters. The constructors each
+                    driver used in those races are returned for explanation.
+    """
     a = entities.get("driver")
     b = entities.get("driver_b")
     if a is None or b is None:
@@ -745,33 +917,44 @@ def head_to_head(entities: dict) -> tuple:
     year       = entities.get("year")
     year_from  = entities.get("year_from")
     year_to    = entities.get("year_to")
+    variant    = entities.get("variant", "")
 
+    if year and not (year_from or year_to):
+        year_from = year_to = year
+
+    if variant == "teammates":
+        if circuit_id:
+            return (
+                _Q_H2H_CIRCUIT,
+                {"driverAId": a, "driverBId": b, "circuitId": circuit_id},
+                False,  # aggregated totals - no per-row node IDs for subgraph
+                f"Head-to-head (teammates) driver {a} vs {b} at circuit {circuit_id}",
+            )
+        if year_from and year_to:
+            return (
+                _Q_H2H_TEAM_YEAR,
+                {"driverAId": a, "driverBId": b, "yearFrom": year_from, "yearTo": year_to},
+                False,
+                f"Head-to-head (teammates) driver {a} vs {b} {year_from}-{year_to}",
+            )
+        return (
+            _Q_H2H_TEAM,
+            {"driverAId": a, "driverBId": b},
+            False,
+            f"Head-to-head (teammates) driver {a} vs {b} (all shared-team races)",
+        )
+
+    scope = "all shared races"
     if circuit_id:
-        return (
-            _Q_H2H_CIRCUIT,
-            {"driverAId": a, "driverBId": b, "circuitId": circuit_id},
-            True,
-            f"Head-to-head driver {a} vs {b} at circuit {circuit_id}",
-        )
+        scope = f"at circuit {circuit_id}"
     if year_from and year_to:
-        return (
-            _Q_H2H_TEAM_YEAR,
-            {"driverAId": a, "driverBId": b, "yearFrom": year_from, "yearTo": year_to},
-            True,
-            f"Head-to-head driver {a} vs {b} period {year_from}-{year_to}",
-        )
-    if year:
-        return (
-            _Q_H2H_TEAM_YEAR,
-            {"driverAId": a, "driverBId": b, "yearFrom": year, "yearTo": year},
-            True,
-            f"Head-to-head driver {a} vs {b} in {year}",
-        )
+        scope += f", {year_from}" if year_from == year_to else f", {year_from}-{year_to}"
     return (
-        _Q_H2H_TEAM,
-        {"driverAId": a, "driverBId": b},
-        True,
-        f"Head-to-head driver {a} vs {b} (all shared-team races)",
+        _Q_H2H_SAME_RACE,
+        {"driverAId": a, "driverBId": b, "yearFrom": year_from or None,
+         "yearTo": year_to or None, "circuitId": circuit_id or None},
+        False,  # aggregated totals - no per-row node IDs for subgraph
+        f"Head-to-head driver {a} vs {b} ({scope})",
     )
 
 
@@ -781,6 +964,7 @@ def race_circuit_facts(entities: dict) -> tuple:
     Variant key (entities["variant"]):
       "location"   — with circuit → GPS coordinates and country
       "most_wins"  — with circuit → all-time win leaders at that circuit
+      "race_count" — with circuit → how many races were held there (plus first/last year)
       (default)    — podium results or race list
     """
     race_id    = entities.get("race")
@@ -793,6 +977,9 @@ def race_circuit_facts(entities: dict) -> tuple:
         return circuit_location(entities)
     if circuit_id and variant == "most_wins":
         return circuit_most_wins(entities)
+    if circuit_id and variant == "race_count":
+        return (_Q_CIRCUIT_RACE_COUNT, {"circuitId": circuit_id}, False,
+                f"Number of races held at circuit {circuit_id}")
 
     if race_id:
         return (
@@ -857,6 +1044,9 @@ def qualifying_grid(entities: dict) -> tuple:
     """Qualifying and grid position analysis.
 
     Variant key (entities["variant"]):
+      "quali_gap"  - with driver (+ optional circuit / year) -> average grid_slot - quali_pos
+                     (positive = moved back by a penalty); same definition as the model feature
+      "pole_sitter" - with circuit + year -> who took pole in that race
       "poles"  — with driver + year → pole positions that season (overrides Q3 default)
       "q3"     — with driver + year → Q3 appearances (default for driver+year)
     """
@@ -866,12 +1056,27 @@ def qualifying_grid(entities: dict) -> tuple:
     gp_name    = entities.get("gp_name")
     variant    = entities.get("variant", "")
 
+    if variant == "quali_gap" and driver_id:
+        return (
+            _Q_QUALI_GAP,
+            {"driverId": driver_id, "circuitId": circuit_id or None, "year": year or None},
+            False,
+            "Average gap between qualifying position and starting grid slot"
+            f" (driver {driver_id})",
+        )
+    if variant == "pole_sitter" and circuit_id and year:
+        return (
+            _Q_QUALI_POLE_SITTER,
+            {"circuitId": circuit_id, "year": year},
+            False,
+            f"Pole sitter at circuit {circuit_id} in {year}",
+        )
     if driver_id and circuit_id and year:
         return (
-            _Q_QUALI_PLACES_CIRCUIT,
-            {"driverId": driver_id, "circuitId": circuit_id},
+            _Q_QUALI_PLACES_CIRCUIT_YEAR,
+            {"driverId": driver_id, "circuitId": circuit_id, "year": year},
             False,
-            f"Driver {driver_id} places gained at circuit {circuit_id} (filtered to {year})",
+            f"Driver {driver_id} places gained at circuit {circuit_id} in {year}",
         )
     if driver_id and circuit_id:
         return (
@@ -935,6 +1140,7 @@ def pitstops_strategy(entities: dict) -> tuple:
     circuit_id = entities.get("circuit")
     year       = entities.get("year")
     gp_name    = entities.get("gp_name")
+    constructor_id = entities.get("constructor")
 
     if race_id and driver_id:
         return (
@@ -970,6 +1176,13 @@ def pitstops_strategy(entities: dict) -> tuple:
             {"driverId": driver_id, "year": year},
             False,
             f"Driver {driver_id} pit stops in {year}",
+        )
+    if constructor_id and year:
+        return (
+            _Q_PIT_CONSTRUCTOR_SEASON,
+            {"constructorId": constructor_id, "year": year},
+            False,
+            f"Constructor {constructor_id} pit stops per race in {year}",
         )
     if year:
         return (
