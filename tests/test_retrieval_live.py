@@ -43,6 +43,10 @@ def test_no_runner_is_not_run():
 def test_constructor_reliability_scope_note(runner):
     rows, ran = constructor_reliability_before(131, 2020, "2023-07-09", runner)
     assert ran and "scope_note" in rows[0]
+    note = rows[0]["scope_note"]
+    for part in ('"Finished"', '"+N Laps"', "retirements of any cause count against it",
+                 "DNS/DNQ/withdrawn are excluded"):
+        assert part in note, part
 
 
 def test_qualifying_grid_year_filter_applied(runner):

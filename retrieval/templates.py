@@ -169,9 +169,10 @@ RETURN c.constructor_name AS constructor,
        $yearTo   AS to_year,
        entries,
        classified,
+       classified AS finished,
        round(100.0 * toFloat(classified) / entries, 1) AS reliability_pct,
        entries - classified AS retirements,
-       'All causes of retirement counted (crash, mechanical, etc.); DNS/DNQ/DNP excluded.' AS scope_note
+       'Counts races where the car "Finished" or was classified "+N Laps"; retirements of any cause count against it; DNS/DNQ/withdrawn are excluded.' AS scope_note
 """
 
 _Q_CON_CIRCUIT = """
@@ -797,7 +798,7 @@ RETURN c.constructor_name AS constructor,
        entries,
        classified,
        round(100.0 * toFloat(classified) / entries, 1) AS reliability_pct,
-       'All causes of retirement counted; DNS/DNQ/DNP excluded. Races before target date only.' AS scope_note
+       'Counts races where the car "Finished" or was classified "+N Laps"; retirements of any cause count against it; DNS/DNQ/withdrawn are excluded. Races before the target date only.' AS scope_note
 """
 
 

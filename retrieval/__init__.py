@@ -33,10 +33,18 @@ entity key names (from the NLU layer):
     "year_from"   — start of range int
     "year_to"     — end of range int
     "variant"     — optional sub-template selector:
-                    race_circuit_facts: "location", "most_wins"
+                    race_circuit_facts: "location", "most_wins", "race_count"
                     driver_profile:     "teams"
                     season_history:     "driver_count", "constructor_wins"
-                    qualifying_grid:    "poles", "q3"
+                    qualifying_grid:    "poles", "pole_sitter", "q3", "quali_gap"
+                    head_to_head:       "teammates" (default = same race, any team)
+                    The NLU sets "variant" from general wording (nlu/understand.py).
+
+Points fields: results that contain points also carry sprint-race points added from
+data/sprint_results.csv (retrieval/sprint.py): "sprint_points" and "<field>_incl_sprint".
+Use the *_incl_sprint fields; they equal the official championship totals.
+
+LLM gate: retrieval/gating.py -> should_call_llm(nlu_result, query_result) -> (bool, reason).
 
 NOTE: importing this module does NOT import neo4j directly; the import happens
 inside run_query and the convenience wrappers, so the prediction package can be

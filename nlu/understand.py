@@ -35,7 +35,7 @@ HOW THE INTENT IS CHOSEN (the deployed design, chosen with evaluate_intents.py)
 """
 import re
 
-from . import rule_classifier
+from . import out_of_scope_guard, rule_classifier
 from .entities import EntityExtractor, merge_entities
 from .intents import OUT_OF_SCOPE, allowed_slots, unmet_groups, question_for_group
 
@@ -105,6 +105,14 @@ class Understander:
                 "follow_up": False, "source": None, "confidence": None,
                 "cache": keep}
         if not message:
+            return base
+
+        # 0) questions the graph cannot answer are refused before any classifier runs
+        reason = out_of_scope_guard.check(message)
+        if reason:
+            base.update(intent=OUT_OF_SCOPE, status="ok", out_of_scope=True,
+                        clarification=None, entities={}, labels={}, source="guard",
+                        out_of_scope_reason=reason)
             return base
 
         # 1) which intent?

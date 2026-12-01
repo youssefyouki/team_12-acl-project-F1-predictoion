@@ -491,3 +491,12 @@ def test_i6_qa_csv_has_at_least_30_gold_facts():
     import csv as _csv
     rows = list(_csv.DictReader(open(os.path.join(ROOT, "qa_test_set.csv"), encoding="utf-8")))
     assert sum(1 for r in rows if r["expected_fact"].strip()) >= 30
+
+
+def test_unexpected_clarification_fails_for_podium_prediction_too(tmp_path):
+    """A prediction question that asks 'which driver?' (typo not recognised) must not pass."""
+    q = "Predict whether Alonzo will make the podium"
+    rows = [_row(id="1", question=q, expected_intent="podium_prediction", expected_status="ok")]
+    res = _run(tmp_path, rows, {q: {"intent": "podium_prediction", "status": "missing",
+                                    "entities": {}, "clarification": "Which driver do you mean?"}})
+    assert ea._stage(res[0]) == "entity" and "expected 'ok'" in res[0]["error"]

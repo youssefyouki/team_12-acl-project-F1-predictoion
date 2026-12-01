@@ -19,7 +19,11 @@ build_case_features.py   # rebuilds M1's pre-race feature table from the raw CSV
 make_feature_ranges.py   # generates model/feature_ranges.json (FEATURE_RANGES source)
 run_error_analysis.py    # pipeline QA evaluation (intent / entity / query / empty / fact)
 run_explanation_cases.py # explanation outputs for real 2022-2024 driver-races
-qa_test_set.csv          # 53 labelled test questions (39 with a gold expected_fact)
+qa_test_set.csv          # 53 labelled test questions (45 with a gold expected_fact)
+heldout_questions.csv / heldout2_questions.csv   # two one-shot held-out sets (see section 7b)
+retrieval/gating.py      # should_call_llm(): the LLM gate for Members 3 and 4 (section 14)
+nlu/out_of_scope_guard.py # keyword guard that refuses questions the graph cannot answer
+scripts/download_data.py # refreshes data/ from Kaggle (the repo already contains the CSVs)
 tests/                   # pytest suite (see section 12)
 ```
 
@@ -161,7 +165,34 @@ Other routing notes: `pitstops_strategy` with constructor + year → average sto
 
 ## 7. Refused / Out-of-Scope Questions
 
-`intent="out_of_scope"` never triggers Cypher: current/future schedules and standings, weather/live telemetry, news/contracts, non-F1 topics, Safety Car data. `podium_prediction` is routed to the prediction module.
+`intent="out_of_scope"` never triggers Cypher and never reaches the LLM. `podium_prediction` is routed to the prediction module.
+
+### Out-of-scope guard (`nlu/out_of_scope_guard.py`)
+
+Runs before any classifier (the result carries `source="guard"` and `out_of_scope_reason`). It is general vocabulary, not copies of test sentences:
+
+| group | catches |
+|-------|---------|
+| `nonf1_task` | writing, translating, coding, chit-chat, general knowledge |
+| `price_money` | prices, tickets, salaries, prize money, budgets |
+| `weather` | weather, temperature, rain, wind, humidity |
+| `staff_or_contract` | team principals, engineers, owners, contracts, transfers, news |
+| `telemetry_or_laps` | lap times, sectors, tyres, safety cars, speeds, fuel |
+| `speculation` | "will ...", "next year", "who will win", a year after the data ends (2024) |
+
+Speculation is **not** applied when the message uses prediction vocabulary (predict, podium, chances, probability, odds, likely, top three): "Who will be on the podium?" and "Predict Norris at Miami" still go to `podium_prediction`. Tests: `tests/test_out_of_scope_guard.py`.
+
+### Typos
+
+Driver / team names are matched with `rapidfuzz` (in `requirements.txt`, no longer optional): cutoff 88 for 6-letter words and 85 for 7+ letters. If two different names are within 3 points of the best match, both are kept so the resolver reports `ambiguous` and the app asks, instead of guessing. Tests: `tests/test_entities_typos.py`. Typos beyond one edit (e.g. "Alonzo", "Schumaker") are not recognised; the app then asks "Which driver do you mean?".
+
+---
+
+## 7b. Intent evaluation: how far to trust the numbers
+
+- The training examples in `nlu/intent_examples.py` were written or reworded **after seeing classifier failures** on the QA and intent test sets, so the accuracy on those sets is optimistic. Five of Member 1's original examples were exact copies of QA questions and several added examples were close paraphrases of QA rows; all were reworded, and `tests/test_leakage.py` now fails if any example is more than 0.80 similar (difflib) to any question in `intent_test_set.csv`, `qa_test_set.csv`, `heldout_questions.csv` or `heldout2_questions.csv`.
+- Deployed `Understander` on the 74-question intent test set (with `previous_intent` context / no context): 62 / 60 correct before this pass, 68 / 66 after the guard, the example rewrite and typo changes. The "hybrid alone" figure from `evaluate_intents.py` (85.1%) does not include the guard.
+- `heldout_questions.csv` (20 questions, used once): 13/20 (the later harness fix does not change this set); its typo failures were measured with `rapidfuzz` not installed. `heldout2_questions.csv` (25 questions, used once, doubtful expectations marked in the file): 20/25. Neither set was tuned on.
 
 ---
 
@@ -206,9 +237,23 @@ Returns `{prediction, shap, context, prompt, waterfall_fig, bar_fig}`.
 
 ---
 
-## 11. Runtime Dependencies
+## 11. Runtime Dependencies and a fresh clone
 
-See `requirements.txt`: `xgboost shap matplotlib numpy pandas joblib scikit-learn neo4j streamlit` (+ `sentence-transformers` for the NLU, `pytest` and `kagglehub` for tests/data). Install: `pip install -r requirements.txt`.
+`requirements.txt`: `xgboost shap matplotlib numpy pandas joblib scikit-learn neo4j streamlit rapidfuzz sentence-transformers` (+ `pytest`, `kagglehub`).
+
+The repository contains what the code needs:
+
+- `model/` - `xgb_model.json`, `inference_params.pkl`, `shap_background.npy`, `global_importance.json` (cache; recomputed if stale), `feature_ranges.json`.
+- `data/` - the Kaggle CSVs the code reads (circuits, constructors, constructor_standings, drivers, driver_standings, qualifying, races, results, sprint_results, status, seasons, pit_stops, constructor_results). `lap_times.csv` (17 MB, unused) is git-ignored. `python scripts/download_data.py` refreshes them.
+- **Not in git:** `config.txt` (Neo4j `URI=`, `USERNAME=`, `PASSWORD=`) and any API keys. Create `config.txt` in the project root.
+
+```bash
+git clone <repo> && cd <repo> && git checkout Milestone3
+python -m venv venv && venv/Scripts/activate      # (venv/bin/activate on Linux/macOS)
+pip install -r requirements.txt
+# create config.txt, start Neo4j with the F1 graph, then:
+python -m pytest tests/ -v -rs                    # or: -m "not neo4j" without a database
+```
 
 ---
 
@@ -225,7 +270,7 @@ Data for the scripts: `python -c "import kagglehub; print(kagglehub.dataset_down
 ```bash
 python run_error_analysis.py                    # NLU + queries + gold facts (needs Neo4j)
 python run_error_analysis.py --no-neo4j         # query-stage rows are "not evaluated"
-python run_explanation_cases.py                 # real 2022-2024 cases, cross-checked in Neo4j
+python run_explanation_cases.py                 # 8 real 2022-2024 cases, cross-checked in Neo4j
 python make_feature_ranges.py                   # regenerate model/feature_ranges.json
 ```
 
@@ -245,5 +290,38 @@ python make_feature_ranges.py                   # regenerate model/feature_range
 | Error analysis checks | `tests/test_error_analysis.py` (clarification pass/fail, `follow_up_of`, crash denominators, `accepted_intents`, facts, `--no-neo4j`) |
 | Connection / auth / unreachable | `tests/test_runner_connection.py` |
 | Live retrieval, H2H, leakage filter, graph IDs | `tests/test_retrieval_live.py` (needs Neo4j) |
+| Out-of-scope guard | `tests/test_out_of_scope_guard.py` |
+| Typos / ambiguity safeguard | `tests/test_entities_typos.py` (+ `tests/test_entities.py::test_typo`, no longer skipped) |
+| Leakage (examples vs test questions) | `tests/test_leakage.py` |
+| Prompt wording (reliability scope, pit-lane line) | `tests/test_prompt_wording.py`, `tests/test_prediction_model.py::test_pit_lane_start_adds_the_extrapolation_line` |
+| LLM gate | `tests/test_gating.py` |
 | Sprint points | `tests/test_sprint_points.py` (CSV-based unit tests + live check against official totals) |
 | Every template function | `tests/test_templates_live.py` (needs Neo4j) |
+
+---
+
+## 14. LLM gate (for Members 3 and 4)
+
+`retrieval/gating.py`: `should_call_llm(nlu_result, query_result) -> (bool, reason)`. Call the LLM only when it returns `True`.
+
+```python
+nlu = understander.understand(question, cache)
+result = run_query(nlu["intent"], nlu["entities"], runner) if nlu["status"] == "ok" and not nlu["out_of_scope"] else None
+call, reason = should_call_llm(nlu, result)
+```
+
+| returns False when | `reason` |
+|--------------------|----------|
+| `nlu["status"] != "ok"` (missing / ambiguous / rephrase) | `nlu status is <status>` - show `nlu["clarification"]` |
+| `nlu["out_of_scope"]` or intent `out_of_scope` | `out of scope` - show a refusal |
+| `result["error"]` | `query error` - show `result["message"]` |
+| `result["empty"]` | `query returned no rows` - show `result["message"]` |
+| no query result for a query intent | `no query result` |
+
+`podium_prediction` passes without rows: the prediction prompt is built by `PodiumPredictor.explain()`. Tests: `tests/test_gating.py`.
+
+## 15. Prompt notes
+
+- Reliability scope text (template `scope_note` and the prompt): counts races where the car "Finished" or was classified "+N Laps"; retirements of any cause count against it; DNS/DNQ/withdrawn are excluded.
+- A pit-lane start (`grid_is_zero=1`) adds the line "Pit-lane starts are very rare in the training data (about 0.1% of starts), so this prediction is an extrapolation." (27 of 22,450 training starts; the model has seen some, so "not trained on" would be wrong).
+- Scores can be identical for different records: the model scores with 75 trees (early stopping), and e.g. Verstappen at São Paulo 2023 and at Austria 2024 reach the same leaf in every scored tree (score 0.9417491555 for both), although championship points differ. This is tree saturation, not a record bug.

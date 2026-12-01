@@ -57,6 +57,14 @@ SRC_BACKGROUND = "background-sample (200 rows)"
 SRC_JSON = "global_importance.json"
 SRC_NONE = "unavailable"
 
+PIT_LANE_NOTE = ("Pit-lane starts are very rare in the training data (about 0.1% of starts), "
+                 "so this prediction is an extrapolation.")
+
+RELIABILITY_SCOPE = (
+    'Counts races where the car "Finished" or was classified "+N Laps"; retirements of any '
+    "cause count against it; DNS/DNQ/withdrawn are excluded."
+)
+
 # Cache: {id(model): (list[dict], source)}  - computed once per process
 _GLOBAL_IMPORTANCE: dict = {}
 
@@ -256,6 +264,12 @@ def build_explanation_context(
         "base_value": shap_result["base_value"],
     }
 
+    # M1 numbers a pit-lane start last_slot+1 with grid_is_zero=1; only ~0.1% of the
+    # training starts are pit-lane starts, so the model barely knows this situation.
+    names, values = shap_result.get("feature_names", []), shap_result.get("feature_values", [])
+    if "grid_is_zero" in names and values and values[names.index("grid_is_zero")] == 1:
+        ctx["pit_lane_start"] = PIT_LANE_NOTE
+
     if actual_finish is not None:
         ctx["actual_finish"] = actual_finish
         actual_podium = actual_finish <= 3
@@ -292,10 +306,7 @@ def build_explanation_context(
                 "constructor": r.get("constructor", constructor_name),
                 "entries": r.get("entries"),
                 "reliability_pct": r.get("reliability_pct"),
-                "scope_note": (
-                    "Counts all classified finishes (including crashes) "
-                    "excluding DNS/DNQ/DNP. Restricted to races before this event."
-                ),
+                "scope_note": r.get("scope_note") or (RELIABILITY_SCOPE + " Races before this event only."),
             }
 
     return ctx
@@ -355,6 +366,8 @@ def build_explanation_prompt(ctx: dict) -> str:
     actual_line = ""
     if "actual_finish" in ctx:
         actual_line = "\nActual race finish: P%d." % ctx["actual_finish"]
+    if ctx.get("pit_lane_start"):
+        actual_line += "\n" + ctx["pit_lane_start"]
     mismatch_line = ""
     mismatch_rule = ""
     if ctx.get("prediction_mismatch"):

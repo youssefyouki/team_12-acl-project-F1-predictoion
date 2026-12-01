@@ -257,3 +257,25 @@ def test_import_prediction_without_neo4j_in_a_fresh_interpreter():
     out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=120)
     assert out.returncode == 0, out.stderr[-500:]
     assert "not reachable" not in out.stdout     # a generic error is not "Neo4j is not reachable"
+
+
+# -- Item 7 (third pass): pit-lane line and score saturation ------------------
+
+def test_pit_lane_start_adds_the_extrapolation_line(predictor, record):
+    pit = predictor.explain(dict(record, grid_filled=21, quali_pos=7, grid_is_zero=1))
+    normal = predictor.explain(record)
+    assert ex.PIT_LANE_NOTE in pit["prompt"] and "extrapolation" in pit["prompt"]
+    assert pit["context"]["pit_lane_start"] == ex.PIT_LANE_NOTE
+    assert "extrapolation" not in normal["prompt"] and "pit_lane_start" not in normal["context"]
+
+
+def test_pit_lane_note_does_not_claim_the_model_never_saw_pit_lane_starts():
+    assert "not trained" not in ex.PIT_LANE_NOTE and "very rare" in ex.PIT_LANE_NOTE
+
+
+def test_scores_saturate_when_a_feature_stays_inside_the_same_tree_bins(predictor, record):
+    """Two records that differ in championship points (219 vs 491) get the same leaf in every
+    scored tree, so identical scores are expected and not a record bug."""
+    a = predictor.predict(dict(record, drv_pts_prev=219.0, con_pts_prev=330.0))
+    b = predictor.predict(dict(record, drv_pts_prev=491.0, con_pts_prev=731.0))
+    assert a["podium_score"] == b["podium_score"]

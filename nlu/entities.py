@@ -50,7 +50,9 @@ from .intents import (
 # --------------------------------------------------------------------------
 PROMINENCE_RATIO = 5.0     # a candidate wins if it has >= 5x the entries of the next
 MIN_PROMINENT_ENTRIES = 10  # ... and at least this many entries
-FUZZY_CUTOFF = 88          # 0-100, how close a typo must be to count
+FUZZY_CUTOFF = 88          # 0-100, how close a typo must be to count (6-letter words)
+FUZZY_CUTOFF_LONG = 85     # words of 7+ letters: one wrong/swapped letter scores 85-88
+FUZZY_MARGIN = 3           # two names within this many points of the best are "close"
 MAX_WINDOW = 6             # longest name (in words) we look for
 
 # Words that are also names but almost never mean the name in a question.
@@ -384,11 +386,22 @@ class EntityExtractor:
             for i, tok in enumerate(tokens):
                 if used[i] or len(tok) < 6 or tok in STOP_TOKENS:
                     continue
-                hit = process.extractOne(tok, self._fuzzy_keys, scorer=fuzz.ratio,
-                                         score_cutoff=self.fuzzy_cutoff)
-                if hit:
-                    found.append({"start": i, "end": i + 1, "matches": self.keys[hit[0]]})
-                    used[i] = True
+                cutoff = self.fuzzy_cutoff if len(tok) < 7 else min(self.fuzzy_cutoff,
+                                                                    FUZZY_CUTOFF_LONG)
+                hits = process.extract(tok, self._fuzzy_keys, scorer=fuzz.ratio,
+                                       score_cutoff=cutoff, limit=4)
+                if not hits:
+                    continue
+                # Safeguard: when two different names are about equally close, keep
+                # BOTH so the resolver reports "ambiguous" and the app asks the user
+                # instead of silently picking one.
+                best = hits[0][1]
+                matches = set()
+                for key, score, _ in hits:
+                    if best - score <= FUZZY_MARGIN:
+                        matches |= self.keys[key]
+                found.append({"start": i, "end": i + 1, "matches": matches})
+                used[i] = True
 
         found.sort(key=lambda m: m["start"])
         return found

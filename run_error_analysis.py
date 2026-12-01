@@ -253,13 +253,15 @@ def evaluate(args):
                 row["elapsed_ms"] = round((time.perf_counter() - t0) * 1000, 1)
                 results.append(row)
                 continue
-            if expected_intent not in NO_QUERY_INTENTS:
-                row["entity_stage_failed"] = True
-                row["error"] = ("Entity stage: status='%s' (expected '%s'), clarification='%s'"
-                                % (nlu_status, expected_status, nlu.get("clarification")))
-                failures_by_stage["entity"].append(row)
-                results.append(row)
-                continue
+            # A clarification that is not the expected one is a failure for every intent
+            # (a prediction question that asks "which driver?" because a typo was not
+            # recognised must not pass).
+            row["entity_stage_failed"] = True
+            row["error"] = ("Entity stage: status='%s' (expected '%s'), clarification='%s'"
+                            % (nlu_status, expected_status, nlu.get("clarification")))
+            failures_by_stage["entity"].append(row)
+            results.append(row)
+            continue
         elif expected_status in CLARIFICATIONS:
             row["entity_stage_failed"] = True
             row["error"] = ("Entity stage: should have asked for clarification "

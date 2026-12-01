@@ -1,0 +1,26 @@
+id,question,expected_intent,expected_status,follow_up_of,kind,doubtful_expectation
+1,How many podium finishes did Sainz achieve in 2022?,driver_performance,ok,,normal,
+2,Show Red Bull's record at Suzuka,constructor_performance,ok,,normal,"doubtful: 'record at <circuit>' wording may be read as race_circuit_facts"
+3,How many points did Willaims collect in 2016?,constructor_performance,ok,,typo,
+4,"Out of Ricciardo and Verstapen, who finished in front more often in 2017?",head_to_head,ok,,typo,
+5,"Gasly against Ocon, who scored more points in 2020?",head_to_head,ok,,normal,
+6,Who won the 2021 Qatar Grand Prix?,race_circuit_facts,ok,,normal,
+7,Where exactly is the Interlagoz track?,race_circuit_facts,ok,,typo,
+8,Who got pole for the 2021 Mexican Grand Prix?,qualifying_grid,ok,,normal,
+9,What is the average gap between Norris's qualifying slot and grid position in 2022?,qualifying_grid,ok,,normal,"doubtful: possessive Norris's and the quali_gap variant"
+10,List Albon's stop times at the 2019 German Grand Prix,pitstops_strategy,ok,,normal,
+11,Which race in 2022 had the highest number of pit stops?,pitstops_strategy,ok,,normal,
+12,Which driver took the 2014 drivers' championship?,season_history,ok,,normal,"doubtful: could also be read as driver_performance or driver_profile"
+13,On which day was Ocon born?,driver_profile,ok,,normal,
+14,Predict whether Alonzo will make the podium at Zandvoort in 2024,podium_prediction,ok,,typo,"doubtful: Alonzo is a one-letter substitution in a 6-letter name, below the typo cutoff"
+15,Who will be on the podium at the next Monaco race?,podium_prediction,missing,,normal,"doubtful: no driver named, so I expect the NLU to ask which driver; 'next' wording"
+16,Draft a short poem about the Monza crowd,out_of_scope,ok,,non_f1_task,
+17,Which constructor will win the title next season?,out_of_scope,ok,,speculation,
+18,Who is the chief race engineer at Red Bull?,out_of_scope,ok,,not_in_graph,
+19,What is the cheapest way to fly to Melbourne?,out_of_scope,ok,,non_f1_task,"doubtful: 'fly' is not in the guard vocabulary, so this relies on the embedding"
+20,What nationality is Andretti?,driver_profile,ambiguous,,ambiguous_name,"doubtful: Mario and Michael Andretti; the prominence rule may pick one"
+21,Compare Schumacher and Alonso in 2006,head_to_head,ambiguous,,ambiguous_name,"doubtful: Michael and Ralf both raced in 2006, but the season filter may narrow it"
+22,How many wins did Fittipaldi have in 1974?,driver_performance,ambiguous,,ambiguous_name,"doubtful: Emerson vs Wilson; the prominence ratio (4.3x) may or may not resolve it"
+23,And what about 2021?,driver_performance,ok,1,follow_up,
+24,What about 2019?,qualifying_grid,ok,8,follow_up,"doubtful: relies on the Mexican GP existing in 2019"
+25,And McLaren?,constructor_performance,ok,3,follow_up,"doubtful: parent question 3 contains a typo, so context may be missing"

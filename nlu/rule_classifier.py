@@ -124,6 +124,7 @@ RULES = {
         (r"\bpodium (chances?|probability|odds|model)", 5),
         (r"\b(chances?|probability|odds|likely|likelihood)\b.*\bpodium", 5),
         (r"\bwill .{1,40}(finish|get|be|make|reach).{0,15}(on )?(the )?(podium|top (three|3))", 5),
+        (r"\b(who|which drivers?)\b.{0,15}\b(will|would|is likely to|are likely to)\b.{0,25}\bpodium\b", 6),
         (r"\bhow likely\b", 3),
         (r"\bstarting (from )?(p|grid )?\d+(st|nd|rd|th)?\b.*\b(podium|chance)", 3),
         (r"\brun the (podium )?model\b", 5),

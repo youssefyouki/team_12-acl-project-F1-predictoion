@@ -56,7 +56,7 @@ def crosscheck(runner, row):
     return False, "MISMATCH csv=%s graph=%s" % (want, have)
 
 
-def select_cases(table, predictor, year_from=2022, year_to=2024, n=7):
+def select_cases(table, predictor, year_from=2022, year_to=2024, n=8):
     sub = table[table["year"].between(year_from, year_to)].copy()
     scores, skipped = {}, []
     for idx, r in sub.iterrows():
@@ -77,6 +77,9 @@ def select_cases(table, predictor, year_from=2022, year_to=2024, n=7):
             picks.append((df.sort_values(by, ascending=ascending).index[0], label))
 
     take(sub[(sub.pred == 1) & (sub.podium == 1)], "true positive (predicted and finished on podium)")
+    first_team = sub.loc[picks[0][0], "constructor_name"] if picks else None
+    take(sub[(sub.pred == 1) & (sub.podium == 1) & (sub.constructor_name != first_team)],
+         "true positive, different team (not %s)" % first_team)
     take(sub[(sub.pred == 1) & (sub.podium == 0)], "false positive (predicted podium, did not finish top 3)")
     take(sub[(sub.pred == 0) & (sub.podium == 1)], "false negative (podium the model missed)")
     take(sub[(sub.pred == 0) & (sub.podium == 0) & (sub.grid_filled >= 15)],
