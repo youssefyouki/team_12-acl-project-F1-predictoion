@@ -1,0 +1,2228 @@
+[
+  {
+    "id": "1",
+    "question": "How many points did Hamilton score in the 2020 season?",
+    "category": "driver_performance",
+    "expected_fact": "season_points=347;wins=11;podiums=14",
+    "intent": "driver_performance",
+    "entities": {
+      "driver": 1,
+      "year": 2020
+    },
+    "nlu_status": "ok",
+    "call_llm": true,
+    "reason": "ok",
+    "rows": [
+      {
+        "driver": "Lewis Hamilton",
+        "season": 2020,
+        "races": 16,
+        "season_points": 347.0,
+        "wins": 11,
+        "podiums": 14,
+        "points_finishes": 16,
+        "sprint_points": 0,
+        "season_points_incl_sprint": 347
+      }
+    ],
+    "note": "Fields ending in _incl_sprint add sprint-race points from sprint_results.csv (they equal the official championship totals); the other points fields are race-result points only."
+  },
+  {
+    "id": "2",
+    "question": "How many career podiums does Vettel have?",
+    "category": "driver_performance",
+    "expected_fact": "career_podiums=122;career_wins=53",
+    "intent": "driver_performance",
+    "entities": {
+      "driver": 20
+    },
+    "nlu_status": "ok",
+    "call_llm": true,
+    "reason": "ok",
+    "rows": [
+      {
+        "driver": "Sebastian Vettel",
+        "career_races": 300,
+        "career_points": 3098.0,
+        "career_wins": 53,
+        "career_podiums": 122,
+        "points_finishes": 220,
+        "sprint_points": 0,
+        "career_points_incl_sprint": 3098
+      }
+    ],
+    "note": "Fields ending in _incl_sprint add sprint-race points from sprint_results.csv (they equal the official championship totals); the other points fields are race-result points only."
+  },
+  {
+    "id": "3",
+    "question": "What is Hamilton's average finishing position at Monaco?",
+    "category": "driver_performance",
+    "expected_fact": "starts=17;avg_finish=4.59;wins=3;podiums=7",
+    "intent": "driver_performance",
+    "entities": {
+      "driver": 1,
+      "circuit": 6
+    },
+    "nlu_status": "ok",
+    "call_llm": true,
+    "reason": "ok",
+    "rows": [
+      {
+        "driver": "Lewis Hamilton",
+        "circuit": "Circuit de Monaco",
+        "country": "Monaco",
+        "starts": 17,
+        "avg_finish": 4.59,
+        "wins": 3,
+        "podiums": 7,
+        "first_race_year": 2007,
+        "last_race_year": 2024
+      }
+    ],
+    "note": ""
+  },
+  {
+    "id": "4",
+    "question": "How many wins did Verstappen get between 2021 and 2023?",
+    "category": "driver_performance",
+    "expected_fact": "wins=44;podiums=56;races=66;total_points_incl_sprint=1424.5",
+    "intent": "driver_performance",
+    "entities": {
+      "driver": 830,
+      "year_from": 2021,
+      "year_to": 2023
+    },
+    "nlu_status": "ok",
+    "call_llm": true,
+    "reason": "ok",
+    "rows": [
+      {
+        "driver": "Max Verstappen",
+        "from_year": 2021,
+        "to_year": 2023,
+        "races": 66,
+        "total_points": 1351.5,
+        "wins": 44,
+        "podiums": 56,
+        "sprint_points": 73,
+        "total_points_incl_sprint": 1424.5
+      }
+    ],
+    "note": "Fields ending in _incl_sprint add sprint-race points from sprint_results.csv (they equal the official championship totals); the other points fields are race-result points only."
+  },
+  {
+    "id": "5",
+    "question": "How many points did Mercedes score in the 2019 season?",
+    "category": "constructor_performance",
+    "expected_fact": "season_points=739;wins=15;entries=42",
+    "intent": "constructor_performance",
+    "entities": {
+      "constructor": 131,
+      "year": 2019
+    },
+    "nlu_status": "ok",
+    "call_llm": true,
+    "reason": "ok",
+    "rows": [
+      {
+        "constructor": "Mercedes",
+        "season": 2019,
+        "entries": 42,
+        "season_points": 739.0,
+        "wins": 15,
+        "podiums": 32,
+        "sprint_points": 0,
+        "season_points_incl_sprint": 739
+      }
+    ],
+    "note": "Fields ending in _incl_sprint add sprint-race points from sprint_results.csv (they equal the official championship totals); the other points fields are race-result points only."
+  },
+  {
+    "id": "6",
+    "question": "How reliable was Williams between 2014 and 2021?",
+    "category": "constructor_performance",
+    "expected_fact": "entries=319;classified=266;reliability_pct=83.4",
+    "intent": "constructor_performance",
+    "entities": {
+      "constructor": 3,
+      "year_from": 2014,
+      "year_to": 2021
+    },
+    "nlu_status": "ok",
+    "call_llm": true,
+    "reason": "ok",
+    "rows": [
+      {
+        "constructor": "Williams",
+        "constructor_id": 3,
+        "from_year": 2014,
+        "to_year": 2021,
+        "entries": 319,
+        "classified": 266,
+        "finished": 266,
+        "reliability_pct": 83.4,
+        "retirements": 53,
+        "scope_note": "Counts races where the car \"Finished\" or was classified \"+N Laps\"; retirements of any cause count against it; DNS/DNQ/withdrawn are excluded."
+      }
+    ],
+    "note": ""
+  },
+  {
+    "id": "7",
+    "question": "How many race wins did Ferrari record in 2022?",
+    "category": "constructor_performance",
+    "expected_fact": "wins=4;podiums=20;season_points=519;season_points_incl_sprint=554",
+    "intent": "constructor_performance",
+    "entities": {
+      "constructor": 6,
+      "year": 2022
+    },
+    "nlu_status": "ok",
+    "call_llm": true,
+    "reason": "ok",
+    "rows": [
+      {
+        "constructor": "Ferrari",
+        "season": 2022,
+        "entries": 44,
+        "season_points": 519.0,
+        "wins": 4,
+        "podiums": 20,
+        "sprint_points": 35,
+        "season_points_incl_sprint": 554
+      }
+    ],
+    "note": "Fields ending in _incl_sprint add sprint-race points from sprint_results.csv (they equal the official championship totals); the other points fields are race-result points only."
+  },
+  {
+    "id": "8",
+    "question": "How did Red Bull perform at Silverstone?",
+    "category": "constructor_performance",
+    "expected_fact": "starts=42;wins=5;podiums=15",
+    "intent": "constructor_performance",
+    "entities": {
+      "constructor": 9,
+      "circuit": 9
+    },
+    "nlu_status": "ok",
+    "call_llm": true,
+    "reason": "ok",
+    "rows": [
+      {
+        "constructor": "Red Bull",
+        "circuit": "Silverstone Circuit",
+        "starts": 42,
+        "avg_finish": 7.62,
+        "wins": 5,
+        "podiums": 15,
+        "first_year": 2005,
+        "last_year": 2024
+      }
+    ],
+    "note": ""
+  },
+  {
+    "id": "9",
+    "question": "Who finished ahead more often between Hamilton and Rosberg when they were teammates?",
+    "category": "head_to_head",
+    "expected_fact": "",
+    "intent": "head_to_head",
+    "entities": {
+      "driver": 1,
+      "variant": "teammates"
+    },
+    "nlu_status": "ambiguous",
+    "call_llm": false,
+    "reason": "nlu status is ambiguous",
+    "rows": [],
+    "note": ""
+  },
+  {
+    "id": "10",
+    "question": "Who came out on top more in head-to-head battles between Norris and Ricciardo at McLaren?",
+    "category": "head_to_head",
+    "expected_fact": "shared_races=107;a_ahead=75;b_ahead=32;a_points=773",
+    "intent": "head_to_head",
+    "entities": {
+      "driver": 846,
+      "driver_b": 817,
+      "constructor": 1
+    },
+    "nlu_status": "ok",
+    "call_llm": true,
+    "reason": "ok",
+    "rows": [
+      {
+        "driver_a": "Lando Norris",
+        "driver_b": "Daniel Ricciardo",
+        "shared_races": 107,
+        "a_ahead": 75,
+        "b_ahead": 32,
+        "a_wins": 3,
+        "b_wins": 1,
+        "a_podiums": 20,
+        "b_podiums": 3,
+        "a_points": 773.0,
+        "b_points": 334.0,
+        "constructors_a": [
+          "McLaren"
+        ],
+        "constructors_b": [
+          "Renault",
+          "McLaren",
+          "AlphaTauri",
+          "RB F1 Team"
+        ],
+        "first_year": 2019,
+        "last_year": 2024,
+        "a_sprint_points": 30,
+        "b_sprint_points": 9,
+        "a_points_incl_sprint": 803,
+        "b_points_incl_sprint": 343
+      }
+    ],
+    "note": "Fields ending in _incl_sprint add sprint-race points from sprint_results.csv (they equal the official championship totals); the other points fields are race-result points only."
+  },
+  {
+    "id": "11",
+    "question": "Which of Verstappen or Perez scored more points together in 2022?",
+    "category": "head_to_head",
+    "expected_fact": "a_points=433;b_points=291;a_ahead=17;a_points_incl_sprint=454;b_points_incl_sprint=305",
+    "intent": "head_to_head",
+    "entities": {
+      "driver": 830,
+      "driver_b": 815,
+      "year": 2022
+    },
+    "nlu_status": "ok",
+    "call_llm": true,
+    "reason": "ok",
+    "rows": [
+      {
+        "driver_a": "Max Verstappen",
+        "driver_b": "Sergio P\u00e9rez",
+        "shared_races": 22,
+        "a_ahead": 17,
+        "b_ahead": 5,
+        "a_wins": 15,
+        "b_wins": 2,
+        "a_podiums": 17,
+        "b_podiums": 11,
+        "a_points": 433.0,
+        "b_points": 291.0,
+        "constructors_a": [
+          "Red Bull"
+        ],
+        "constructors_b": [
+          "Red Bull"
+        ],
+        "first_year": 2022,
+        "last_year": 2022,
+        "a_sprint_points": 21,
+        "b_sprint_points": 14,
+        "a_points_incl_sprint": 454,
+        "b_points_incl_sprint": 305
+      }
+    ],
+    "note": "Fields ending in _incl_sprint add sprint-race points from sprint_results.csv (they equal the official championship totals); the other points fields are race-result points only."
+  },
+  {
+    "id": "12",
+    "question": "Who had the better head-to-head record at Monaco between Alonso and Button?",
+    "category": "head_to_head",
+    "expected_fact": "shared_races=14;a_ahead=9;b_ahead=5",
+    "intent": "head_to_head",
+    "entities": {
+      "circuit": 6,
+      "driver": 4,
+      "driver_b": 18
+    },
+    "nlu_status": "ok",
+    "call_llm": true,
+    "reason": "ok",
+    "rows": [
+      {
+        "driver_a": "Fernando Alonso",
+        "driver_b": "Jenson Button",
+        "shared_races": 14,
+        "a_ahead": 9,
+        "b_ahead": 5,
+        "a_wins": 2,
+        "b_wins": 1,
+        "a_podiums": 4,
+        "b_podiums": 3,
+        "a_points": 95.0,
+        "b_points": 55.0,
+        "constructors_a": [
+          "Renault",
+          "McLaren",
+          "Minardi",
+          "Ferrari"
+        ],
+        "constructors_b": [
+          "Honda",
+          "BAR",
+          "Benetton",
+          "Brawn",
+          "McLaren"
+        ],
+        "first_year": 2001,
+        "last_year": 2016,
+        "a_sprint_points": 0,
+        "b_sprint_points": 0,
+        "a_points_incl_sprint": 95,
+        "b_points_incl_sprint": 55
+      }
+    ],
+    "note": "Fields ending in _incl_sprint add sprint-race points from sprint_results.csv (they equal the official championship totals); the other points fields are race-result points only."
+  },
+  {
+    "id": "13",
+    "question": "Who won the 2019 German Grand Prix?",
+    "category": "race_circuit_facts",
+    "expected_fact": "driver=Max Verstappen;constructor=Red Bull;year=2019",
+    "intent": "race_circuit_facts",
+    "entities": {
+      "gp_name": "German Grand Prix",
+      "year": 2019,
+      "race": 1020,
+      "circuit": 10
+    },
+    "nlu_status": "ok",
+    "call_llm": true,
+    "reason": "ok",
+    "rows": [
+      {
+        "result_id": 24406,
+        "position": 1,
+        "driver": "Max Verstappen",
+        "driver_id": 830,
+        "constructor": "Red Bull",
+        "constructor_id": 9,
+        "race_name": "German Grand Prix",
+        "year": 2019,
+        "date": "2019-07-28",
+        "circuit": "Hockenheimring",
+        "country": "Germany",
+        "circuit_id": 10,
+        "race_id": 1020
+      },
+      {
+        "result_id": 24407,
+        "position": 2,
+        "driver": "Sebastian Vettel",
+        "driver_id": 20,
+        "constructor": "Ferrari",
+        "constructor_id": 6,
+        "race_name": "German Grand Prix",
+        "year": 2019,
+        "date": "2019-07-28",
+        "circuit": "Hockenheimring",
+        "country": "Germany",
+        "circuit_id": 10,
+        "race_id": 1020
+      },
+      {
+        "result_id": 24408,
+        "position": 3,
+        "driver": "Daniil Kvyat",
+        "driver_id": 826,
+        "constructor": "Toro Rosso",
+        "constructor_id": 5,
+        "race_name": "German Grand Prix",
+        "year": 2019,
+        "date": "2019-07-28",
+        "circuit": "Hockenheimring",
+        "country": "Germany",
+        "circuit_id": 10,
+        "race_id": 1020
+      }
+    ],
+    "note": ""
+  },
+  {
+    "id": "14",
+    "question": "How many Formula 1 races have been held at Monza?",
+    "category": "race_circuit_facts",
+    "expected_fact": "race_count=74;first_year=1950;last_year=2024",
+    "intent": "race_circuit_facts",
+    "entities": {
+      "circuit": 14,
+      "variant": "race_count"
+    },
+    "nlu_status": "ok",
+    "call_llm": true,
+    "reason": "ok",
+    "rows": [
+      {
+        "circuit": "Autodromo Nazionale di Monza",
+        "race_count": 74,
+        "first_year": 1950,
+        "last_year": 2024
+      }
+    ],
+    "note": ""
+  },
+  {
+    "id": "15",
+    "question": "Where is the Suzuka circuit located?",
+    "category": "race_circuit_facts",
+    "expected_fact": "country=Japan;latitude=34.8431;location=Suzuka",
+    "intent": "race_circuit_facts",
+    "entities": {
+      "circuit": 22,
+      "variant": "location"
+    },
+    "nlu_status": "ok",
+    "call_llm": true,
+    "reason": "ok",
+    "rows": [
+      {
+        "circuit_name": "Suzuka Circuit",
+        "location": "Suzuka",
+        "country": "Japan",
+        "latitude": 34.8431,
+        "longitude": 136.541,
+        "circuit_id": 22
+      }
+    ],
+    "note": ""
+  },
+  {
+    "id": "16",
+    "question": "Who was on the podium at the 2021 Abu Dhabi Grand Prix?",
+    "category": "race_circuit_facts",
+    "expected_fact": "driver=Max Verstappen;driver=Lewis Hamilton;driver=Carlos Sainz",
+    "intent": "race_circuit_facts",
+    "entities": {
+      "gp_name": "Abu Dhabi Grand Prix",
+      "year": 2021,
+      "race": 1073,
+      "circuit": 24
+    },
+    "nlu_status": "ok",
+    "call_llm": true,
+    "reason": "ok",
+    "rows": [
+      {
+        "result_id": 25386,
+        "position": 1,
+        "driver": "Max Verstappen",
+        "driver_id": 830,
+        "constructor": "Red Bull",
+        "constructor_id": 9,
+        "race_name": "Abu Dhabi Grand Prix",
+        "year": 2021,
+        "date": "2021-12-12",
+        "circuit": "Yas Marina Circuit",
+        "country": "UAE",
+        "circuit_id": 24,
+        "race_id": 1073
+      },
+      {
+        "result_id": 25387,
+        "position": 2,
+        "driver": "Lewis Hamilton",
+        "driver_id": 1,
+        "constructor": "Mercedes",
+        "constructor_id": 131,
+        "race_name": "Abu Dhabi Grand Prix",
+        "year": 2021,
+        "date": "2021-12-12",
+        "circuit": "Yas Marina Circuit",
+        "country": "UAE",
+        "circuit_id": 24,
+        "race_id": 1073
+      },
+      {
+        "result_id": 25388,
+        "position": 3,
+        "driver": "Carlos Sainz",
+        "driver_id": 832,
+        "constructor": "Ferrari",
+        "constructor_id": 6,
+        "race_name": "Abu Dhabi Grand Prix",
+        "year": 2021,
+        "date": "2021-12-12",
+        "circuit": "Yas Marina Circuit",
+        "country": "UAE",
+        "circuit_id": 24,
+        "race_id": 1073
+      }
+    ],
+    "note": ""
+  },
+  {
+    "id": "17",
+    "question": "How many pole positions has Hamilton taken in his career?",
+    "category": "qualifying_grid",
+    "expected_fact": "pole_positions=107",
+    "intent": "qualifying_grid",
+    "entities": {
+      "driver": 1,
+      "variant": "poles"
+    },
+    "nlu_status": "ok",
+    "call_llm": true,
+    "reason": "ok",
+    "rows": [
+      {
+        "driver": "Lewis Hamilton",
+        "pole_positions": 107,
+        "first_pole_year": 2007,
+        "last_pole_year": 2023
+      }
+    ],
+    "note": ""
+  },
+  {
+    "id": "18",
+    "question": "Which driver gained the most places from the grid at Monaco in 2021?",
+    "category": "qualifying_grid",
+    "expected_fact": "places_gained=5",
+    "intent": "qualifying_grid",
+    "entities": {
+      "circuit": 6,
+      "year": 2021,
+      "race": 1056,
+      "gp_name": "Monaco Grand Prix"
+    },
+    "nlu_status": "ok",
+    "call_llm": true,
+    "reason": "ok",
+    "rows": [
+      {
+        "driver": "Sergio P\u00e9rez",
+        "driver_id": 815,
+        "qualifying_position": 9,
+        "grid_position": 9,
+        "finish_position": 4,
+        "places_gained": 5,
+        "race_name": "Monaco Grand Prix",
+        "year": 2021,
+        "race_id": 1056
+      },
+      {
+        "driver": "Lance Stroll",
+        "driver_id": 840,
+        "qualifying_position": 13,
+        "grid_position": 13,
+        "finish_position": 8,
+        "places_gained": 5,
+        "race_name": "Monaco Grand Prix",
+        "year": 2021,
+        "race_id": 1056
+      },
+      {
+        "driver": "Fernando Alonso",
+        "driver_id": 4,
+        "qualifying_position": 17,
+        "grid_position": 17,
+        "finish_position": 13,
+        "places_gained": 4,
+        "race_name": "Monaco Grand Prix",
+        "year": 2021,
+        "race_id": 1056
+      },
+      {
+        "driver": "Sebastian Vettel",
+        "driver_id": 20,
+        "qualifying_position": 8,
+        "grid_position": 8,
+        "finish_position": 5,
+        "places_gained": 3,
+        "race_name": "Monaco Grand Prix",
+        "year": 2021,
+        "race_id": 1056
+      },
+      {
+        "driver": "Kimi R\u00e4ikk\u00f6nen",
+        "driver_id": 8,
+        "qualifying_position": 14,
+        "grid_position": 14,
+        "finish_position": 11,
+        "places_gained": 3,
+        "race_name": "Monaco Grand Prix",
+        "year": 2021,
+        "race_id": 1056
+      },
+      {
+        "driver": "Nicholas Latifi",
+        "driver_id": 849,
+        "qualifying_position": 18,
+        "grid_position": 18,
+        "finish_position": 15,
+        "places_gained": 3,
+        "race_name": "Monaco Grand Prix",
+        "year": 2021,
+        "race_id": 1056
+      },
+      {
+        "driver": "Carlos Sainz",
+        "driver_id": 832,
+        "qualifying_position": 4,
+        "grid_position": 4,
+        "finish_position": 2,
+        "places_gained": 2,
+        "race_name": "Monaco Grand Prix",
+        "year": 2021,
+        "race_id": 1056
+      },
+      {
+        "driver": "Lando Norris",
+        "driver_id": 846,
+        "qualifying_position": 5,
+        "grid_position": 5,
+        "finish_position": 3,
+        "places_gained": 2,
+        "race_name": "Monaco Grand Prix",
+        "year": 2021,
+        "race_id": 1056
+      },
+      {
+        "driver": "Esteban Ocon",
+        "driver_id": 839,
+        "qualifying_position": 11,
+        "grid_position": 11,
+        "finish_position": 9,
+        "places_gained": 2,
+        "race_name": "Monaco Grand Prix",
+        "year": 2021,
+        "race_id": 1056
+      },
+      {
+        "driver": "Nikita Mazepin",
+        "driver_id": 853,
+        "qualifying_position": 19,
+        "grid_position": 19,
+        "finish_position": 17,
+        "places_gained": 2,
+        "race_name": "Monaco Grand Prix",
+        "year": 2021,
+        "race_id": 1056
+      },
+      {
+        "driver": "Max Verstappen",
+        "driver_id": 830,
+        "qualifying_position": 2,
+        "grid_position": 2,
+        "finish_position": 1,
+        "places_gained": 1,
+        "race_name": "Monaco Grand Prix",
+        "year": 2021,
+        "race_id": 1056
+      },
+      {
+        "driver": "George Russell",
+        "driver_id": 847,
+        "qualifying_position": 15,
+        "grid_position": 15,
+        "finish_position": 14,
+        "places_gained": 1,
+        "race_name": "Monaco Grand Prix",
+        "year": 2021,
+        "race_id": 1056
+      },
+      {
+        "driver": "Pierre Gasly",
+        "driver_id": 842,
+        "qualifying_position": 6,
+        "grid_position": 6,
+        "finish_position": 6,
+        "places_gained": 0,
+        "race_name": "Monaco Grand Prix",
+        "year": 2021,
+        "race_id": 1056
+      },
+      {
+        "driver": "Lewis Hamilton",
+        "driver_id": 1,
+        "qualifying_position": 7,
+        "grid_position": 7,
+        "finish_position": 7,
+        "places_gained": 0,
+        "race_name": "Monaco Grand Prix",
+        "year": 2021,
+        "race_id": 1056
+      },
+      {
+        "driver": "Antonio Giovinazzi",
+        "driver_id": 841,
+        "qualifying_position": 10,
+        "grid_position": 10,
+        "finish_position": 10,
+        "places_gained": 0,
+        "race_name": "Monaco Grand Prix",
+        "year": 2021,
+        "race_id": 1056
+      },
+      {
+        "driver": "Daniel Ricciardo",
+        "driver_id": 817,
+        "qualifying_position": 12,
+        "grid_position": 12,
+        "finish_position": 12,
+        "places_gained": 0,
+        "race_name": "Monaco Grand Prix",
+        "year": 2021,
+        "race_id": 1056
+      },
+      {
+        "driver": "Yuki Tsunoda",
+        "driver_id": 852,
+        "qualifying_position": 16,
+        "grid_position": 16,
+        "finish_position": 16,
+        "places_gained": 0,
+        "race_name": "Monaco Grand Prix",
+        "year": 2021,
+        "race_id": 1056
+      },
+      {
+        "driver": "Valtteri Bottas",
+        "driver_id": 822,
+        "qualifying_position": 3,
+        "grid_position": 3,
+        "finish_position": 19,
+        "places_gained": -16,
+        "race_name": "Monaco Grand Prix",
+        "year": 2021,
+        "race_id": 1056
+      },
+      {
+        "driver": "Charles Leclerc",
+        "driver_id": 844,
+        "qualifying_position": 1,
+        "grid_position": 1,
+        "finish_position": 20,
+        "places_gained": -19,
+        "race_name": "Monaco Grand Prix",
+        "year": 2021,
+        "race_id": 1056
+      }
+    ],
+    "note": ""
+  },
+  {
+    "id": "19",
+    "question": "How many times did Verstappen reach Q3 in the 2023 season?",
+    "category": "qualifying_grid",
+    "expected_fact": "q3_appearances=19",
+    "intent": "qualifying_grid",
+    "entities": {
+      "driver": 830,
+      "year": 2023
+    },
+    "nlu_status": "ok",
+    "call_llm": true,
+    "reason": "ok",
+    "rows": [
+      {
+        "driver": "Max Verstappen",
+        "season": 2023,
+        "q3_appearances": 19,
+        "poles_from_q3": 13
+      }
+    ],
+    "note": ""
+  },
+  {
+    "id": "20",
+    "question": "Who took pole position at Silverstone in 2020?",
+    "category": "qualifying_grid",
+    "expected_fact": "driver=Lewis Hamilton;driver=Valtteri Bottas",
+    "intent": "qualifying_grid",
+    "entities": {
+      "circuit": 9,
+      "year": 2020,
+      "variant": "pole_sitter"
+    },
+    "nlu_status": "ok",
+    "call_llm": true,
+    "reason": "ok",
+    "rows": [
+      {
+        "driver": "Lewis Hamilton",
+        "driver_id": 1,
+        "constructor": "Mercedes",
+        "constructor_id": 131,
+        "race_name": "British Grand Prix",
+        "year": 2020,
+        "race_id": 1034
+      },
+      {
+        "driver": "Valtteri Bottas",
+        "driver_id": 822,
+        "constructor": "Mercedes",
+        "constructor_id": 131,
+        "race_name": "70th Anniversary Grand Prix",
+        "year": 2020,
+        "race_id": 1035
+      }
+    ],
+    "note": ""
+  },
+  {
+    "id": "21",
+    "question": "What was the fastest pit stop at the 2023 Qatar Grand Prix?",
+    "category": "pitstops_strategy",
+    "expected_fact": "milliseconds=27489;driver=Oscar Piastri",
+    "intent": "pitstops_strategy",
+    "entities": {
+      "gp_name": "Qatar Grand Prix",
+      "year": 2023,
+      "race": 1115,
+      "circuit": 78
+    },
+    "nlu_status": "ok",
+    "call_llm": true,
+    "reason": "ok",
+    "rows": [
+      {
+        "driver": "Oscar Piastri",
+        "stop_number": 3,
+        "lap": 43,
+        "duration": "27.489",
+        "milliseconds": 27489,
+        "race_name": "Qatar Grand Prix",
+        "year": 2023
+      },
+      {
+        "driver": "Charles Leclerc",
+        "stop_number": 3,
+        "lap": 43,
+        "duration": "27.513",
+        "milliseconds": 27513,
+        "race_name": "Qatar Grand Prix",
+        "year": 2023
+      },
+      {
+        "driver": "Yuki Tsunoda",
+        "stop_number": 2,
+        "lap": 22,
+        "duration": "27.596",
+        "milliseconds": 27596,
+        "race_name": "Qatar Grand Prix",
+        "year": 2023
+      },
+      {
+        "driver": "Lando Norris",
+        "stop_number": 2,
+        "lap": 27,
+        "duration": "27.611",
+        "milliseconds": 27611,
+        "race_name": "Qatar Grand Prix",
+        "year": 2023
+      },
+      {
+        "driver": "Lando Norris",
+        "stop_number": 3,
+        "lap": 44,
+        "duration": "27.677",
+        "milliseconds": 27677,
+        "race_name": "Qatar Grand Prix",
+        "year": 2023
+      }
+    ],
+    "note": ""
+  },
+  {
+    "id": "22",
+    "question": "How many pit stops did Hamilton make during the entire 2021 season?",
+    "category": "pitstops_strategy",
+    "expected_fact": "total_pit_stops=47;races_with_pit_data=21",
+    "intent": "pitstops_strategy",
+    "entities": {
+      "driver": 1,
+      "year": 2021
+    },
+    "nlu_status": "ok",
+    "call_llm": true,
+    "reason": "ok",
+    "rows": [
+      {
+        "driver": "Lewis Hamilton",
+        "season": 2021,
+        "total_pit_stops": 47,
+        "races_with_pit_data": 21,
+        "avg_duration_sec": 214.771
+      }
+    ],
+    "note": ""
+  },
+  {
+    "id": "23",
+    "question": "What were Verstappen's pit stop times at the 2022 Abu Dhabi Grand Prix?",
+    "category": "pitstops_strategy",
+    "expected_fact": "driver=Max Verstappen;milliseconds=22735",
+    "intent": "pitstops_strategy",
+    "entities": {
+      "driver": 830,
+      "gp_name": "Abu Dhabi Grand Prix",
+      "year": 2022,
+      "race": 1096,
+      "circuit": 24
+    },
+    "nlu_status": "ok",
+    "call_llm": true,
+    "reason": "ok",
+    "rows": [
+      {
+        "driver": "Max Verstappen",
+        "race_name": "Abu Dhabi Grand Prix",
+        "year": 2022,
+        "stop_number": 1,
+        "lap": 20,
+        "duration": "22.735",
+        "milliseconds": 22735
+      }
+    ],
+    "note": ""
+  },
+  {
+    "id": "24",
+    "question": "Which race in 2019 had the most pit stops overall?",
+    "category": "pitstops_strategy",
+    "expected_fact": "first:race_name=German Grand Prix;first:total_stops=78",
+    "intent": "pitstops_strategy",
+    "entities": {
+      "year": 2019
+    },
+    "nlu_status": "ok",
+    "call_llm": true,
+    "reason": "ok",
+    "rows": [
+      {
+        "race_name": "German Grand Prix",
+        "year": 2019,
+        "total_stops": 78,
+        "winner": "Max Verstappen"
+      },
+      {
+        "race_name": "Brazilian Grand Prix",
+        "year": 2019,
+        "total_stops": 45,
+        "winner": "Max Verstappen"
+      },
+      {
+        "race_name": "Bahrain Grand Prix",
+        "year": 2019,
+        "total_stops": 40,
+        "winner": "Lewis Hamilton"
+      },
+      {
+        "race_name": "Chinese Grand Prix",
+        "year": 2019,
+        "total_stops": 37,
+        "winner": "Lewis Hamilton"
+      },
+      {
+        "race_name": "Spanish Grand Prix",
+        "year": 2019,
+        "total_stops": 37,
+        "winner": "Lewis Hamilton"
+      }
+    ],
+    "note": ""
+  },
+  {
+    "id": "25",
+    "question": "Who led the drivers championship at the end of the 2021 season?",
+    "category": "season_history",
+    "expected_fact": "first:driver=Max Verstappen;first:points_incl_sprint=395.5",
+    "intent": "season_history",
+    "entities": {
+      "year": 2021
+    },
+    "nlu_status": "ok",
+    "call_llm": true,
+    "reason": "ok",
+    "rows": [
+      {
+        "driver": "Max Verstappen",
+        "driver_id": 830,
+        "points": 388.5,
+        "wins": 10,
+        "races": 22,
+        "sprint_points": 7,
+        "points_incl_sprint": 395.5
+      },
+      {
+        "driver": "Lewis Hamilton",
+        "driver_id": 1,
+        "points": 385.5,
+        "wins": 8,
+        "races": 22,
+        "sprint_points": 2,
+        "points_incl_sprint": 387.5
+      },
+      {
+        "driver": "Valtteri Bottas",
+        "driver_id": 822,
+        "points": 219.0,
+        "wins": 1,
+        "races": 22,
+        "sprint_points": 7,
+        "points_incl_sprint": 226
+      },
+      {
+        "driver": "Sergio P\u00e9rez",
+        "driver_id": 815,
+        "points": 190.0,
+        "wins": 1,
+        "races": 22,
+        "sprint_points": 0,
+        "points_incl_sprint": 190
+      },
+      {
+        "driver": "Carlos Sainz",
+        "driver_id": 832,
+        "points": 163.5,
+        "wins": 0,
+        "races": 22,
+        "sprint_points": 1,
+        "points_incl_sprint": 164.5
+      },
+      {
+        "driver": "Lando Norris",
+        "driver_id": 846,
+        "points": 160.0,
+        "wins": 0,
+        "races": 22,
+        "sprint_points": 0,
+        "points_incl_sprint": 160
+      },
+      {
+        "driver": "Charles Leclerc",
+        "driver_id": 844,
+        "points": 159.0,
+        "wins": 0,
+        "races": 22,
+        "sprint_points": 0,
+        "points_incl_sprint": 159
+      },
+      {
+        "driver": "Daniel Ricciardo",
+        "driver_id": 817,
+        "points": 114.0,
+        "wins": 1,
+        "races": 22,
+        "sprint_points": 1,
+        "points_incl_sprint": 115
+      },
+      {
+        "driver": "Pierre Gasly",
+        "driver_id": 842,
+        "points": 110.0,
+        "wins": 0,
+        "races": 22,
+        "sprint_points": 0,
+        "points_incl_sprint": 110
+      },
+      {
+        "driver": "Fernando Alonso",
+        "driver_id": 4,
+        "points": 81.0,
+        "wins": 0,
+        "races": 22,
+        "sprint_points": 0,
+        "points_incl_sprint": 81
+      }
+    ],
+    "note": "Fields ending in _incl_sprint add sprint-race points from sprint_results.csv (they equal the official championship totals); the other points fields are race-result points only."
+  },
+  {
+    "id": "26",
+    "question": "How many drivers competed in the 2010 Formula 1 season?",
+    "category": "season_history",
+    "expected_fact": "driver_count=27",
+    "intent": "season_history",
+    "entities": {
+      "year": 2010,
+      "variant": "driver_count"
+    },
+    "nlu_status": "ok",
+    "call_llm": true,
+    "reason": "ok",
+    "rows": [
+      {
+        "season": 2010,
+        "driver_count": 27,
+        "race_count": 19
+      }
+    ],
+    "note": ""
+  },
+  {
+    "id": "27",
+    "question": "Which drivers switched teams between the 2020 and 2021 seasons?",
+    "category": "season_history",
+    "expected_fact": "driver=Carlos Sainz;driver=Daniel Ricciardo;driver=Esteban Ocon;driver=Lance Stroll;driver=Sebastian Vettel;driver=Sergio P\u00e9rez",
+    "intent": "season_history",
+    "entities": {
+      "year_from": 2020,
+      "year_to": 2021
+    },
+    "nlu_status": "ok",
+    "call_llm": true,
+    "reason": "ok",
+    "rows": [
+      {
+        "driver": "Carlos Sainz",
+        "driver_id": 832,
+        "from_team": "McLaren",
+        "to_team": "Ferrari",
+        "from_year": 2020,
+        "to_year": 2021
+      },
+      {
+        "driver": "Daniel Ricciardo",
+        "driver_id": 817,
+        "from_team": "Renault",
+        "to_team": "McLaren",
+        "from_year": 2020,
+        "to_year": 2021
+      },
+      {
+        "driver": "Esteban Ocon",
+        "driver_id": 839,
+        "from_team": "Renault",
+        "to_team": "Alpine F1 Team",
+        "from_year": 2020,
+        "to_year": 2021
+      },
+      {
+        "driver": "Lance Stroll",
+        "driver_id": 840,
+        "from_team": "Racing Point",
+        "to_team": "Aston Martin",
+        "from_year": 2020,
+        "to_year": 2021
+      },
+      {
+        "driver": "Sebastian Vettel",
+        "driver_id": 20,
+        "from_team": "Ferrari",
+        "to_team": "Aston Martin",
+        "from_year": 2020,
+        "to_year": 2021
+      },
+      {
+        "driver": "Sergio P\u00e9rez",
+        "driver_id": 815,
+        "from_team": "Racing Point",
+        "to_team": "Red Bull",
+        "from_year": 2020,
+        "to_year": 2021
+      }
+    ],
+    "note": ""
+  },
+  {
+    "id": "28",
+    "question": "Which constructor won the most races in the 2019 season?",
+    "category": "season_history",
+    "expected_fact": "first:constructor=Mercedes;first:wins=15",
+    "intent": "season_history",
+    "entities": {
+      "year": 2019,
+      "variant": "constructor_wins"
+    },
+    "nlu_status": "ok",
+    "call_llm": true,
+    "reason": "ok",
+    "rows": [
+      {
+        "constructor": "Mercedes",
+        "constructor_id": 131,
+        "wins": 15
+      },
+      {
+        "constructor": "Red Bull",
+        "constructor_id": 9,
+        "wins": 3
+      },
+      {
+        "constructor": "Ferrari",
+        "constructor_id": 6,
+        "wins": 3
+      }
+    ],
+    "note": ""
+  },
+  {
+    "id": "29",
+    "question": "What nationality is Lando Norris?",
+    "category": "driver_profile",
+    "expected_fact": "nationality=British;driver_code=NOR",
+    "intent": "driver_profile",
+    "entities": {
+      "driver": 846
+    },
+    "nlu_status": "ok",
+    "call_llm": true,
+    "reason": "ok",
+    "rows": [
+      {
+        "driver": "Lando Norris",
+        "driver_id": 846,
+        "nationality": "British",
+        "date_of_birth": "1999-11-13",
+        "car_number": 4,
+        "driver_code": "NOR",
+        "career_races": 128,
+        "career_points": 950.0,
+        "podiums": 26,
+        "wins": 4,
+        "debut_year": 2019,
+        "last_year": 2024,
+        "teams": [
+          "McLaren"
+        ]
+      }
+    ],
+    "note": "Points are race-result points only. Sprint-race points are not in the graph, so totals can be lower than official championship totals."
+  },
+  {
+    "id": "30",
+    "question": "Which teams has Fernando Alonso driven for throughout his career?",
+    "category": "driver_profile",
+    "expected_fact": "team=Alpine F1 Team;team=Aston Martin;team=Ferrari;team=McLaren;team=Minardi;team=Renault",
+    "intent": "driver_profile",
+    "entities": {
+      "driver": 4,
+      "variant": "teams"
+    },
+    "nlu_status": "ok",
+    "call_llm": true,
+    "reason": "ok",
+    "rows": [
+      {
+        "team": "Minardi",
+        "constructor_id": 18,
+        "first_season": 2001,
+        "last_season": 2001,
+        "races": 17
+      },
+      {
+        "team": "Renault",
+        "constructor_id": 4,
+        "first_season": 2003,
+        "last_season": 2009,
+        "races": 106
+      },
+      {
+        "team": "McLaren",
+        "constructor_id": 1,
+        "first_season": 2007,
+        "last_season": 2018,
+        "races": 95
+      },
+      {
+        "team": "Ferrari",
+        "constructor_id": 6,
+        "first_season": 2010,
+        "last_season": 2014,
+        "races": 96
+      },
+      {
+        "team": "Alpine F1 Team",
+        "constructor_id": 214,
+        "first_season": 2021,
+        "last_season": 2022,
+        "races": 44
+      },
+      {
+        "team": "Aston Martin",
+        "constructor_id": 117,
+        "first_season": 2023,
+        "last_season": 2024,
+        "races": 46
+      }
+    ],
+    "note": ""
+  },
+  {
+    "id": "31",
+    "question": "When did Lewis Hamilton make his Formula 1 debut?",
+    "category": "driver_profile",
+    "expected_fact": "debut_year=2007",
+    "intent": "driver_profile",
+    "entities": {
+      "driver": 1
+    },
+    "nlu_status": "ok",
+    "call_llm": true,
+    "reason": "ok",
+    "rows": [
+      {
+        "driver": "Lewis Hamilton",
+        "driver_id": 1,
+        "nationality": "British",
+        "date_of_birth": "1985-01-07",
+        "car_number": 44,
+        "driver_code": "HAM",
+        "career_races": 356,
+        "career_points": 4820.5,
+        "podiums": 202,
+        "wins": 105,
+        "debut_year": 2007,
+        "last_year": 2024,
+        "teams": [
+          "McLaren",
+          "Mercedes"
+        ]
+      }
+    ],
+    "note": "Points are race-result points only. Sprint-race points are not in the graph, so totals can be lower than official championship totals."
+  },
+  {
+    "id": "32",
+    "question": "How many races has Sebastian Vettel started in his Formula 1 career?",
+    "category": "driver_profile",
+    "expected_fact": "career_races=300",
+    "intent": "driver_performance",
+    "entities": {
+      "driver": 20
+    },
+    "nlu_status": "ok",
+    "call_llm": true,
+    "reason": "ok",
+    "rows": [
+      {
+        "driver": "Sebastian Vettel",
+        "career_races": 300,
+        "career_points": 3098.0,
+        "career_wins": 53,
+        "career_podiums": 122,
+        "points_finishes": 220,
+        "sprint_points": 0,
+        "career_points_incl_sprint": 3098
+      }
+    ],
+    "note": "Fields ending in _incl_sprint add sprint-race points from sprint_results.csv (they equal the official championship totals); the other points fields are race-result points only."
+  },
+  {
+    "id": "33",
+    "question": "What is the weather forecast for Monaco this weekend?",
+    "category": "out_of_scope",
+    "expected_fact": "",
+    "intent": "out_of_scope",
+    "entities": {},
+    "nlu_status": "ok",
+    "call_llm": false,
+    "reason": "out of scope",
+    "rows": [],
+    "note": ""
+  },
+  {
+    "id": "34",
+    "question": "Who will win the next World Cup?",
+    "category": "out_of_scope",
+    "expected_fact": "",
+    "intent": "out_of_scope",
+    "entities": {},
+    "nlu_status": "ok",
+    "call_llm": false,
+    "reason": "out of scope",
+    "rows": [],
+    "note": ""
+  },
+  {
+    "id": "35",
+    "question": "Tell me a joke about racing drivers.",
+    "category": "out_of_scope",
+    "expected_fact": "",
+    "intent": "out_of_scope",
+    "entities": {},
+    "nlu_status": "ok",
+    "call_llm": false,
+    "reason": "out of scope",
+    "rows": [],
+    "note": ""
+  },
+  {
+    "id": "36",
+    "question": "What was the fastest pit stop at the 1965 Monaco Grand Prix?",
+    "category": "empty_result",
+    "expected_fact": "",
+    "intent": "pitstops_strategy",
+    "entities": {
+      "gp_name": "Monaco Grand Prix",
+      "year": 1965,
+      "race": 700,
+      "circuit": 6
+    },
+    "nlu_status": "ok",
+    "call_llm": false,
+    "reason": "query returned no rows",
+    "rows": [],
+    "note": ""
+  },
+  {
+    "id": "37",
+    "question": "Which drivers participated in qualifying at Monza in 1950?",
+    "category": "empty_result",
+    "expected_fact": "",
+    "intent": "qualifying_grid",
+    "entities": {
+      "circuit": 14,
+      "year": 1950,
+      "race": 839,
+      "gp_name": "Italian Grand Prix"
+    },
+    "nlu_status": "ok",
+    "call_llm": false,
+    "reason": "query returned no rows",
+    "rows": [],
+    "note": ""
+  },
+  {
+    "id": "38",
+    "question": "And what about in 2021?",
+    "category": "follow_up",
+    "expected_fact": "season_points=385.5;wins=8;podiums=17",
+    "intent": "driver_performance",
+    "entities": {
+      "driver": 1,
+      "year": 2021
+    },
+    "nlu_status": "ok",
+    "call_llm": true,
+    "reason": "ok",
+    "rows": [
+      {
+        "driver": "Lewis Hamilton",
+        "season": 2021,
+        "races": 22,
+        "season_points": 385.5,
+        "wins": 8,
+        "podiums": 17,
+        "points_finishes": 20,
+        "sprint_points": 2,
+        "season_points_incl_sprint": 387.5
+      }
+    ],
+    "note": "Fields ending in _incl_sprint add sprint-race points from sprint_results.csv (they equal the official championship totals); the other points fields are race-result points only."
+  },
+  {
+    "id": "39",
+    "question": "What about at Spa instead?",
+    "category": "follow_up",
+    "expected_fact": "finish_position=3;grid_position=3",
+    "intent": "driver_performance",
+    "entities": {
+      "driver": 1,
+      "year": 2021,
+      "circuit": 13,
+      "race": 1063,
+      "gp_name": "Belgian Grand Prix"
+    },
+    "nlu_status": "ok",
+    "call_llm": true,
+    "reason": "ok",
+    "rows": [
+      {
+        "driver": "Lewis Hamilton",
+        "circuit": "Circuit de Spa-Francorchamps",
+        "season": 2021,
+        "finish_position": 3,
+        "grid_position": 3,
+        "points": 7.5
+      }
+    ],
+    "note": "Points are race-result points only. Sprint-race points are not in the graph, so totals can be lower than official championship totals."
+  },
+  {
+    "id": "40",
+    "question": "How many wins does Schumacher have?",
+    "category": "ambiguous",
+    "expected_fact": "",
+    "intent": "driver_performance",
+    "entities": {},
+    "nlu_status": "ambiguous",
+    "call_llm": false,
+    "reason": "nlu status is ambiguous",
+    "rows": [],
+    "note": ""
+  },
+  {
+    "id": "41",
+    "question": "Predict Verstappen at the 2024 Monaco Grand Prix",
+    "category": "podium_prediction",
+    "expected_fact": "",
+    "intent": "podium_prediction",
+    "entities": {
+      "driver": 830,
+      "gp_name": "Monaco Grand Prix",
+      "year": 2024,
+      "race": 1128,
+      "circuit": 6
+    },
+    "nlu_status": "ok",
+    "call_llm": true,
+    "reason": "ok",
+    "rows": [],
+    "note": ""
+  },
+  {
+    "id": "42",
+    "question": "What was the average gap between qualifying and grid position for Alonso at Spa?",
+    "category": "qualifying_grid",
+    "expected_fact": "races=17;avg_grid_gap=-0.53",
+    "intent": "qualifying_grid",
+    "entities": {
+      "driver": 4,
+      "circuit": 13,
+      "variant": "quali_gap"
+    },
+    "nlu_status": "ok",
+    "call_llm": true,
+    "reason": "ok",
+    "rows": [
+      {
+        "driver": "Fernando Alonso",
+        "circuit": "Circuit de Spa-Francorchamps",
+        "races": 17,
+        "avg_grid_gap": -0.53,
+        "races_moved_back": 1,
+        "races_moved_up": 7
+      }
+    ],
+    "note": ""
+  },
+  {
+    "id": "43",
+    "question": "How many pit stops on average did Red Bull cars make per race in 2023?",
+    "category": "pitstops_strategy",
+    "expected_fact": "total_pit_stops=100;races_with_pit_data=22;avg_stops_per_race=4.55",
+    "intent": "pitstops_strategy",
+    "entities": {
+      "constructor": 9,
+      "year": 2023
+    },
+    "nlu_status": "ok",
+    "call_llm": true,
+    "reason": "ok",
+    "rows": [
+      {
+        "constructor": "Red Bull",
+        "season": 2023,
+        "races_with_pit_data": 22,
+        "total_pit_stops": 100,
+        "avg_stops_per_race": 4.55
+      }
+    ],
+    "note": ""
+  },
+  {
+    "id": "44",
+    "question": "What was Ferrari's reliability rate between 2022 and 2024?",
+    "category": "constructor_performance",
+    "expected_fact": "entries=136",
+    "intent": "constructor_performance",
+    "entities": {
+      "constructor": 6,
+      "year_from": 2022,
+      "year_to": 2024
+    },
+    "nlu_status": "ok",
+    "call_llm": true,
+    "reason": "ok",
+    "rows": [
+      {
+        "constructor": "Ferrari",
+        "constructor_id": 6,
+        "from_year": 2022,
+        "to_year": 2024,
+        "entries": 136,
+        "classified": 115,
+        "finished": 115,
+        "reliability_pct": 84.6,
+        "retirements": 21,
+        "scope_note": "Counts races where the car \"Finished\" or was classified \"+N Laps\"; retirements of any cause count against it; DNS/DNQ/withdrawn are excluded."
+      }
+    ],
+    "note": ""
+  },
+  {
+    "id": "45",
+    "question": "Who is the all-time wins leader at Silverstone?",
+    "category": "race_circuit_facts",
+    "expected_fact": "first:driver=Lewis Hamilton;first:wins=9",
+    "intent": "race_circuit_facts",
+    "entities": {
+      "circuit": 9,
+      "variant": "most_wins"
+    },
+    "nlu_status": "ok",
+    "call_llm": true,
+    "reason": "ok",
+    "rows": [
+      {
+        "driver": "Lewis Hamilton",
+        "driver_id": 1,
+        "wins": 9
+      },
+      {
+        "driver": "Alain Prost",
+        "driver_id": 117,
+        "wins": 5
+      },
+      {
+        "driver": "Nigel Mansell",
+        "driver_id": 95,
+        "wins": 3
+      },
+      {
+        "driver": "Jim Clark",
+        "driver_id": 373,
+        "wins": 3
+      },
+      {
+        "driver": "Michael Schumacher",
+        "driver_id": 30,
+        "wins": 3
+      },
+      {
+        "driver": "Mark Webber",
+        "driver_id": 17,
+        "wins": 2
+      },
+      {
+        "driver": "Sebastian Vettel",
+        "driver_id": 20,
+        "wins": 2
+      },
+      {
+        "driver": "David Coulthard",
+        "driver_id": 14,
+        "wins": 2
+      },
+      {
+        "driver": "Jacques Villeneuve",
+        "driver_id": 35,
+        "wins": 2
+      },
+      {
+        "driver": "Fernando Alonso",
+        "driver_id": 4,
+        "wins": 2
+      }
+    ],
+    "note": ""
+  },
+  {
+    "id": "46",
+    "question": "Where exactly is the Suzuka circuit located?",
+    "category": "race_circuit_facts",
+    "expected_fact": "country=Japan;latitude=34.8431;location=Suzuka",
+    "intent": "race_circuit_facts",
+    "entities": {
+      "circuit": 22,
+      "variant": "location"
+    },
+    "nlu_status": "ok",
+    "call_llm": true,
+    "reason": "ok",
+    "rows": [
+      {
+        "circuit_name": "Suzuka Circuit",
+        "location": "Suzuka",
+        "country": "Japan",
+        "latitude": 34.8431,
+        "longitude": 136.541,
+        "circuit_id": 22
+      }
+    ],
+    "note": ""
+  },
+  {
+    "id": "47",
+    "question": "Who has won the most races at Silverstone all time?",
+    "category": "race_circuit_facts",
+    "expected_fact": "first:driver=Lewis Hamilton;first:wins=9",
+    "intent": "race_circuit_facts",
+    "entities": {
+      "circuit": 9,
+      "variant": "most_wins"
+    },
+    "nlu_status": "ok",
+    "call_llm": true,
+    "reason": "ok",
+    "rows": [
+      {
+        "driver": "Lewis Hamilton",
+        "driver_id": 1,
+        "wins": 9
+      },
+      {
+        "driver": "Alain Prost",
+        "driver_id": 117,
+        "wins": 5
+      },
+      {
+        "driver": "Nigel Mansell",
+        "driver_id": 95,
+        "wins": 3
+      },
+      {
+        "driver": "Jim Clark",
+        "driver_id": 373,
+        "wins": 3
+      },
+      {
+        "driver": "Michael Schumacher",
+        "driver_id": 30,
+        "wins": 3
+      },
+      {
+        "driver": "Mark Webber",
+        "driver_id": 17,
+        "wins": 2
+      },
+      {
+        "driver": "Sebastian Vettel",
+        "driver_id": 20,
+        "wins": 2
+      },
+      {
+        "driver": "David Coulthard",
+        "driver_id": 14,
+        "wins": 2
+      },
+      {
+        "driver": "Jacques Villeneuve",
+        "driver_id": 35,
+        "wins": 2
+      },
+      {
+        "driver": "Fernando Alonso",
+        "driver_id": 4,
+        "wins": 2
+      }
+    ],
+    "note": ""
+  },
+  {
+    "id": "48",
+    "question": "What teams has Lewis Hamilton driven for throughout his career?",
+    "category": "driver_profile",
+    "expected_fact": "team=McLaren;team=Mercedes",
+    "intent": "driver_profile",
+    "entities": {
+      "driver": 1,
+      "variant": "teams"
+    },
+    "nlu_status": "ok",
+    "call_llm": true,
+    "reason": "ok",
+    "rows": [
+      {
+        "team": "McLaren",
+        "constructor_id": 1,
+        "first_season": 2007,
+        "last_season": 2012,
+        "races": 110
+      },
+      {
+        "team": "Mercedes",
+        "constructor_id": 131,
+        "first_season": 2013,
+        "last_season": 2024,
+        "races": 246
+      }
+    ],
+    "note": ""
+  },
+  {
+    "id": "49",
+    "question": "How many drivers competed in the 2022 Formula 1 season?",
+    "category": "season_history",
+    "expected_fact": "driver_count=22",
+    "intent": "season_history",
+    "entities": {
+      "year": 2022,
+      "variant": "driver_count"
+    },
+    "nlu_status": "ok",
+    "call_llm": true,
+    "reason": "ok",
+    "rows": [
+      {
+        "season": 2022,
+        "driver_count": 22,
+        "race_count": 22
+      }
+    ],
+    "note": ""
+  },
+  {
+    "id": "50",
+    "question": "Which constructor won the most races in the 2022 season?",
+    "category": "season_history",
+    "expected_fact": "first:constructor=Red Bull;first:wins=17",
+    "intent": "season_history",
+    "entities": {
+      "year": 2022,
+      "variant": "constructor_wins"
+    },
+    "nlu_status": "ok",
+    "call_llm": true,
+    "reason": "ok",
+    "rows": [
+      {
+        "constructor": "Red Bull",
+        "constructor_id": 9,
+        "wins": 17
+      },
+      {
+        "constructor": "Ferrari",
+        "constructor_id": 6,
+        "wins": 4
+      },
+      {
+        "constructor": "Mercedes",
+        "constructor_id": 131,
+        "wins": 1
+      }
+    ],
+    "note": ""
+  },
+  {
+    "id": "51",
+    "question": "Which drivers changed teams between the 2021 and 2022 seasons?",
+    "category": "season_history",
+    "expected_fact": "driver=George Russell;driver=Valtteri Bottas",
+    "intent": "season_history",
+    "entities": {
+      "year_from": 2021,
+      "year_to": 2022
+    },
+    "nlu_status": "ok",
+    "call_llm": true,
+    "reason": "ok",
+    "rows": [
+      {
+        "driver": "George Russell",
+        "driver_id": 847,
+        "from_team": "Williams",
+        "to_team": "Mercedes",
+        "from_year": 2021,
+        "to_year": 2022
+      },
+      {
+        "driver": "Valtteri Bottas",
+        "driver_id": 822,
+        "from_team": "Mercedes",
+        "to_team": "Alfa Romeo",
+        "from_year": 2021,
+        "to_year": 2022
+      }
+    ],
+    "note": ""
+  },
+  {
+    "id": "52",
+    "question": "What was the fastest pit stop at the 2023 British Grand Prix?",
+    "category": "pitstops_strategy",
+    "expected_fact": "milliseconds=28060;driver=Sergio P\u00e9rez",
+    "intent": "pitstops_strategy",
+    "entities": {
+      "gp_name": "British Grand Prix",
+      "year": 2023,
+      "race": 1108,
+      "circuit": 9
+    },
+    "nlu_status": "ok",
+    "call_llm": true,
+    "reason": "ok",
+    "rows": [
+      {
+        "driver": "Sergio P\u00e9rez",
+        "stop_number": 1,
+        "lap": 28,
+        "duration": "28.060",
+        "milliseconds": 28060,
+        "race_name": "British Grand Prix",
+        "year": 2023
+      },
+      {
+        "driver": "Nyck de Vries",
+        "stop_number": 1,
+        "lap": 27,
+        "duration": "28.242",
+        "milliseconds": 28242,
+        "race_name": "British Grand Prix",
+        "year": 2023
+      },
+      {
+        "driver": "Charles Leclerc",
+        "stop_number": 1,
+        "lap": 18,
+        "duration": "28.244",
+        "milliseconds": 28244,
+        "race_name": "British Grand Prix",
+        "year": 2023
+      },
+      {
+        "driver": "Yuki Tsunoda",
+        "stop_number": 1,
+        "lap": 14,
+        "duration": "28.353",
+        "milliseconds": 28353,
+        "race_name": "British Grand Prix",
+        "year": 2023
+      },
+      {
+        "driver": "Nyck de Vries",
+        "stop_number": 2,
+        "lap": 32,
+        "duration": "28.413",
+        "milliseconds": 28413,
+        "race_name": "British Grand Prix",
+        "year": 2023
+      }
+    ],
+    "note": ""
+  },
+  {
+    "id": "53",
+    "question": "Which driver gained the most places at the 2023 Italian Grand Prix?",
+    "category": "qualifying_grid",
+    "expected_fact": "places_gained=4",
+    "intent": "qualifying_grid",
+    "entities": {
+      "gp_name": "Italian Grand Prix",
+      "year": 2023,
+      "race": 1112,
+      "circuit": 14
+    },
+    "nlu_status": "ok",
+    "call_llm": true,
+    "reason": "ok",
+    "rows": [
+      {
+        "driver": "Valtteri Bottas",
+        "driver_id": 822,
+        "qualifying_position": 14,
+        "grid_position": 14,
+        "finish_position": 10,
+        "places_gained": 4,
+        "race_name": "Italian Grand Prix",
+        "year": 2023,
+        "race_id": 1112
+      },
+      {
+        "driver": "Lance Stroll",
+        "driver_id": 840,
+        "qualifying_position": 20,
+        "grid_position": 20,
+        "finish_position": 16,
+        "places_gained": 4,
+        "race_name": "Italian Grand Prix",
+        "year": 2023,
+        "race_id": 1112
+      },
+      {
+        "driver": "Sergio P\u00e9rez",
+        "driver_id": 815,
+        "qualifying_position": 5,
+        "grid_position": 5,
+        "finish_position": 2,
+        "places_gained": 3,
+        "race_name": "Italian Grand Prix",
+        "year": 2023,
+        "race_id": 1112
+      },
+      {
+        "driver": "Lewis Hamilton",
+        "driver_id": 1,
+        "qualifying_position": 8,
+        "grid_position": 8,
+        "finish_position": 6,
+        "places_gained": 2,
+        "race_name": "Italian Grand Prix",
+        "year": 2023,
+        "race_id": 1112
+      },
+      {
+        "driver": "Logan Sargeant",
+        "driver_id": 858,
+        "qualifying_position": 15,
+        "grid_position": 15,
+        "finish_position": 13,
+        "places_gained": 2,
+        "race_name": "Italian Grand Prix",
+        "year": 2023,
+        "race_id": 1112
+      },
+      {
+        "driver": "Guanyu Zhou",
+        "driver_id": 855,
+        "qualifying_position": 16,
+        "grid_position": 16,
+        "finish_position": 14,
+        "places_gained": 2,
+        "race_name": "Italian Grand Prix",
+        "year": 2023,
+        "race_id": 1112
+      },
+      {
+        "driver": "Pierre Gasly",
+        "driver_id": 842,
+        "qualifying_position": 17,
+        "grid_position": 17,
+        "finish_position": 15,
+        "places_gained": 2,
+        "race_name": "Italian Grand Prix",
+        "year": 2023,
+        "race_id": 1112
+      },
+      {
+        "driver": "Max Verstappen",
+        "driver_id": 830,
+        "qualifying_position": 2,
+        "grid_position": 2,
+        "finish_position": 1,
+        "places_gained": 1,
+        "race_name": "Italian Grand Prix",
+        "year": 2023,
+        "race_id": 1112
+      },
+      {
+        "driver": "Lando Norris",
+        "driver_id": 846,
+        "qualifying_position": 9,
+        "grid_position": 9,
+        "finish_position": 8,
+        "places_gained": 1,
+        "race_name": "Italian Grand Prix",
+        "year": 2023,
+        "race_id": 1112
+      },
+      {
+        "driver": "Fernando Alonso",
+        "driver_id": 4,
+        "qualifying_position": 10,
+        "grid_position": 10,
+        "finish_position": 9,
+        "places_gained": 1,
+        "race_name": "Italian Grand Prix",
+        "year": 2023,
+        "race_id": 1112
+      },
+      {
+        "driver": "Liam Lawson",
+        "driver_id": 859,
+        "qualifying_position": 12,
+        "grid_position": 12,
+        "finish_position": 11,
+        "places_gained": 1,
+        "race_name": "Italian Grand Prix",
+        "year": 2023,
+        "race_id": 1112
+      },
+      {
+        "driver": "Kevin Magnussen",
+        "driver_id": 825,
+        "qualifying_position": 19,
+        "grid_position": 19,
+        "finish_position": 18,
+        "places_gained": 1,
+        "race_name": "Italian Grand Prix",
+        "year": 2023,
+        "race_id": 1112
+      },
+      {
+        "driver": "Charles Leclerc",
+        "driver_id": 844,
+        "qualifying_position": 3,
+        "grid_position": 3,
+        "finish_position": 4,
+        "places_gained": -1,
+        "race_name": "Italian Grand Prix",
+        "year": 2023,
+        "race_id": 1112
+      },
+      {
+        "driver": "George Russell",
+        "driver_id": 847,
+        "qualifying_position": 4,
+        "grid_position": 4,
+        "finish_position": 5,
+        "places_gained": -1,
+        "race_name": "Italian Grand Prix",
+        "year": 2023,
+        "race_id": 1112
+      },
+      {
+        "driver": "Alexander Albon",
+        "driver_id": 848,
+        "qualifying_position": 6,
+        "grid_position": 6,
+        "finish_position": 7,
+        "places_gained": -1,
+        "race_name": "Italian Grand Prix",
+        "year": 2023,
+        "race_id": 1112
+      },
+      {
+        "driver": "Esteban Ocon",
+        "driver_id": 839,
+        "qualifying_position": 18,
+        "grid_position": 18,
+        "finish_position": 19,
+        "places_gained": -1,
+        "race_name": "Italian Grand Prix",
+        "year": 2023,
+        "race_id": 1112
+      },
+      {
+        "driver": "Carlos Sainz",
+        "driver_id": 832,
+        "qualifying_position": 1,
+        "grid_position": 1,
+        "finish_position": 3,
+        "places_gained": -2,
+        "race_name": "Italian Grand Prix",
+        "year": 2023,
+        "race_id": 1112
+      },
+      {
+        "driver": "Nico H\u00fclkenberg",
+        "driver_id": 807,
+        "qualifying_position": 13,
+        "grid_position": 13,
+        "finish_position": 17,
+        "places_gained": -4,
+        "race_name": "Italian Grand Prix",
+        "year": 2023,
+        "race_id": 1112
+      },
+      {
+        "driver": "Oscar Piastri",
+        "driver_id": 857,
+        "qualifying_position": 7,
+        "grid_position": 7,
+        "finish_position": 12,
+        "places_gained": -5,
+        "race_name": "Italian Grand Prix",
+        "year": 2023,
+        "race_id": 1112
+      },
+      {
+        "driver": "Yuki Tsunoda",
+        "driver_id": 852,
+        "qualifying_position": 11,
+        "grid_position": 11,
+        "finish_position": 20,
+        "places_gained": -9,
+        "race_name": "Italian Grand Prix",
+        "year": 2023,
+        "race_id": 1112
+      }
+    ],
+    "note": ""
+  }
+]
