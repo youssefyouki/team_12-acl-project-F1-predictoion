@@ -1,0 +1,21 @@
+id,question,expected_intent,expected_status,follow_up_of,kind
+1,"Between Vettel and Raikkonen, who beat the other in more races?",head_to_head,ok,,normal
+2,"Norris versus Piastre in 2023, who scored more points?",head_to_head,ok,,typo
+3,Compare Schumacher and Hamilton in 2012,head_to_head,ambiguous,,ambiguous_name
+4,How many podiums does Hill have?,driver_performance,ambiguous,,ambiguous_name
+5,How many races did Alonso win in 2012?,driver_performance,ok,,normal
+6,How many points did Verstapen score in 2023?,driver_performance,ok,,typo
+7,How many races did Mercedez win in 2016?,constructor_performance,ok,,typo
+8,What was Alpine's retirement rate between 2021 and 2023?,constructor_performance,ok,,normal
+9,Who won the 2018 Hungarian Grand Prix?,race_circuit_facts,ok,,normal
+10,In which country is the Zandvoort circuit?,race_circuit_facts,ok,,normal
+11,Who started on pole at the 2022 Singapore Grand Prix?,qualifying_grid,ok,,normal
+12,How many poles did Verstappen take in 2022?,qualifying_grid,ok,,normal
+13,Who won the drivers' title in 2008?,season_history,ok,,normal
+14,Who moved to a different team between 2022 and 2023?,season_history,ok,,normal
+15,How many pit stops did Leclerc make in the 2022 Monaco Grand Prix?,pitstops_strategy,ok,,normal
+16,What was the slowest pit stop at the 2019 Monaco Grand Prix?,pitstops_strategy,ok,,normal
+17,What is Gasly's racing number?,driver_profile,ok,,normal
+18,Will Hamilton retire next year?,out_of_scope,ok,,normal
+19,And what about 2019?,race_circuit_facts,ok,9,follow_up
+20,What about Sainz instead?,driver_performance,ok,5,follow_up

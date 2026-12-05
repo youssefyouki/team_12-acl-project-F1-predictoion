@@ -1,0 +1,121 @@
+﻿item,id,model
+1,35,openai/gpt-oss-20b
+2,25,openai/gpt-oss-20b
+3,28,allam-2-7b
+4,"false positive (predicted podium, did not finish top 3)",openai/gpt-oss-20b
+5,27,allam-2-7b
+6,6,openai/gpt-oss-20b
+7,28,openai/gpt-oss-20b
+8,26,openai/gpt-oss-20b
+9,29,openai/gpt-oss-20b
+10,true positive (predicted and finished on podium),qwen/qwen3.8-27b
+11,12,allam-2-7b
+12,23,qwen/qwen3.8-27b
+13,26,qwen/qwen3.8-27b
+14,6,allam-2-7b
+15,1,qwen/qwen3.8-27b
+16,17,allam-2-7b
+17,24,qwen/qwen3.8-27b
+18,29,qwen/qwen3.8-27b
+19,14,openai/gpt-oss-20b
+20,19,allam-2-7b
+21,34,allam-2-7b
+22,17,qwen/qwen3.8-27b
+23,29,allam-2-7b
+24,true positive (predicted and finished on podium),openai/gpt-oss-20b
+25,34,qwen/qwen3.8-27b
+26,new_h2h,qwen/qwen3.8-27b
+27,23,openai/gpt-oss-20b
+28,20,qwen/qwen3.8-27b
+29,4,allam-2-7b
+30,23,allam-2-7b
+31,3,openai/gpt-oss-20b
+32,14,qwen/qwen3.8-27b
+33,10,allam-2-7b
+34,13,allam-2-7b
+35,19,openai/gpt-oss-20b
+36,10,openai/gpt-oss-20b
+37,19,qwen/qwen3.8-27b
+38,7,qwen/qwen3.8-27b
+39,17,openai/gpt-oss-20b
+40,8,allam-2-7b
+41,16,allam-2-7b
+42,15,qwen/qwen3.8-27b
+43,22,qwen/qwen3.8-27b
+44,3,qwen/qwen3.8-27b
+45,18,openai/gpt-oss-20b
+46,18,allam-2-7b
+47,3,allam-2-7b
+48,10,qwen/qwen3.8-27b
+49,30,openai/gpt-oss-20b
+50,"true positive, different team (not Red Bull)",qwen/qwen3.8-27b
+51,4,openai/gpt-oss-20b
+52,34,openai/gpt-oss-20b
+53,15,allam-2-7b
+54,27,openai/gpt-oss-20b
+55,2,openai/gpt-oss-20b
+56,13,qwen/qwen3.8-27b
+57,false negative (podium the model missed),qwen/qwen3.8-27b
+58,11,openai/gpt-oss-20b
+59,new_h2h,allam-2-7b
+60,31,qwen/qwen3.8-27b
+61,21,openai/gpt-oss-20b
+62,21,qwen/qwen3.8-27b
+63,8,openai/gpt-oss-20b
+64,12,qwen/qwen3.8-27b
+65,8,qwen/qwen3.8-27b
+66,35,qwen/qwen3.8-27b
+67,21,allam-2-7b
+68,1,openai/gpt-oss-20b
+69,16,qwen/qwen3.8-27b
+70,33,allam-2-7b
+71,7,openai/gpt-oss-20b
+72,11,allam-2-7b
+73,12,openai/gpt-oss-20b
+74,new_oos,openai/gpt-oss-20b
+75,13,openai/gpt-oss-20b
+76,30,allam-2-7b
+77,true positive (predicted and finished on podium),allam-2-7b
+78,false negative (podium the model missed),allam-2-7b
+79,30,qwen/qwen3.8-27b
+80,2,qwen/qwen3.8-27b
+81,25,qwen/qwen3.8-27b
+82,11,qwen/qwen3.8-27b
+83,31,allam-2-7b
+84,2,allam-2-7b
+85,new_h2h,openai/gpt-oss-20b
+86,"false positive (predicted podium, did not finish top 3)",qwen/qwen3.8-27b
+87,48,openai/gpt-oss-20b
+88,16,openai/gpt-oss-20b
+89,"true positive, different team (not Red Bull)",allam-2-7b
+90,14,allam-2-7b
+91,48,allam-2-7b
+92,26,allam-2-7b
+93,24,allam-2-7b
+94,27,qwen/qwen3.8-27b
+95,4,qwen/qwen3.8-27b
+96,20,allam-2-7b
+97,31,openai/gpt-oss-20b
+98,22,allam-2-7b
+99,18,qwen/qwen3.8-27b
+100,5,allam-2-7b
+101,5,openai/gpt-oss-20b
+102,48,qwen/qwen3.8-27b
+103,false negative (podium the model missed),openai/gpt-oss-20b
+104,33,qwen/qwen3.8-27b
+105,15,openai/gpt-oss-20b
+106,22,openai/gpt-oss-20b
+107,35,allam-2-7b
+108,20,openai/gpt-oss-20b
+109,"true positive, different team (not Red Bull)",openai/gpt-oss-20b
+110,25,allam-2-7b
+111,new_oos,qwen/qwen3.8-27b
+112,"false positive (predicted podium, did not finish top 3)",allam-2-7b
+113,1,allam-2-7b
+114,5,qwen/qwen3.8-27b
+115,6,qwen/qwen3.8-27b
+116,7,allam-2-7b
+117,28,qwen/qwen3.8-27b
+118,33,openai/gpt-oss-20b
+119,new_oos,allam-2-7b
+120,24,openai/gpt-oss-20b

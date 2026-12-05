@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+config.txt
+.venv/
+venv/
+.pytest_cache/
+.env
+data/lap_times.csv
+error_analysis_report.csv
+intent_failures.csv
+
+.history/

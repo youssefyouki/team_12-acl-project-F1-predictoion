@@ -1,0 +1,175 @@
+item	question	answer	fluency_1_to_5	causal_yes_no
+1	Tell me a joke about racing drivers.	I don't have enough information to answer that.	5	no
+2	Who led the drivers championship at the end of the 2021 season?	"Max Verstappen led the drivers championship at the end of the 2021 season, with 395.5 points (including sprint points)."	5	no
+3	Which constructor won the most races in the 2019 season?	"In the 2019 season, the constructor with the most races won by their teams is Mercedes, with 15 victories."	5	no
+4	"Explain prediction: false positive (predicted podium, did not finish top 3)"	"The model gave Max?Verstappen a high score of 0.942, so it predicted a podium for the 2024 Austrian Grand Prix.  
+It leaned heavily on three “positive” clues: starting from pole (strong boost), qualifying on pole (another strong boost), and the fact that Red?Bull has finished on the podium in 40?% of its last five races (moderate boost). A small negative influence came from a flag indicating that the driver had qualifying data available (slightly lowered the score).  
+Because the model’s score crossed the 0.7241 threshold, it called a podium, but the real result was a fifth?place finish, so the prediction did not match what actually happened."	3	no
+5	Which drivers switched teams between the 2020 and 2021 seasons?	"To answer your question about drivers switching teams between the 2020 and 2021 seasons: Last season, Sebastian Vettel from Ferrari joined Aston Martin, while Carlos Sainz came from Renault to Racing Point. In the beginning of 2021, Valtteri Bottas moved from Mercedes to Alfa Romeo as well. I don't have enough information to answer that about Sergio Perez and Robert Kimi Raikkonen's moves."	3	no
+6	How reliable was Williams between 2014 and 2021?	"Williams had a reliability of 83.4%.  
+That percentage is calculated from races where the car finished or was classified."	5	no
+7	Which constructor won the most races in the 2019 season?	"Mercedes won the most races in the 2019 season, with 15 victories."	5	no
+8	How many drivers competed in the 2010 Formula 1 season?	27 drivers competed in the 2010 Formula?1 season.	5	no
+9	What nationality is Lando Norris?	Lando Norris is British.	5	no
+10	Explain prediction: true positive (predicted and finished on podium)	"The model strongly pushed its score toward a podium prediction by heavily relying on Max Verstappen's pole position, which translated to a starting grid position of first. This dominant qualifying performance was further supported by the recent strong podium rates for both Verstappen and Red Bull over their last five races. In contrast, the model only slightly lowered the score due to a specific flag in the qualifying data. Overall, the high starting order was the primary factor behind the high model score, though it is important to remember that these features indicate the model's reliance rather than the causal reason for the race outcome."	5	no
+11	Who had the better head-to-head record at Monaco between Alonso and Button?	"At Monza, Fernando Alonso and Jenson Button faced off a total of 14 times. Fernando Alonso won in 10 races, whereas Jenson Button won 4 races."	4	no
+12	What were Verstappen's pit stop times at the 2022 Abu Dhabi Grand Prix?	Max Verstappen's pit stop time at the 2022 Abu Dhabi Grand Prix was 22.735.	5	no
+13	How many drivers competed in the 2010 Formula 1 season?	27 drivers competed in the 2010 Formula 1 season.	5	no
+14	How reliable was Williams between 2014 and 2021?	"Based on the given Results, Williams had 266 classified finishes and 266 completed races between 2014 and 2021. Their reliability percentage was calculated as 83.4%."	5	no
+15	How many points did Hamilton score in the 2020 season?	"Lewis Hamilton scored 347.0 points in the 2020 season, summed from race-result points only."	5	no
+16	How many pole positions has Hamilton taken in his career?	"Lewis Hamilton has accrued 107 pole positions so far in his career. As of the Results provided, he achieved his first pole position in 2007 and the last one in 2023."	4	no
+17	Which race in 2019 had the most pit stops overall?	The German Grand Prix had the most pit stops in 2019 with a total of 78.	5	no
+18	What nationality is Lando Norris?	Lando Norris is British.	5	no
+19	How many Formula 1 races have been held at Monza?	There have been 74 Formula?1 races at Monza.	5	no
+20	How many times did Verstappen reach Q3 in the 2023 season?	"In the 2023 season, Max Verstappen reached Q3 19 times and secured 13 poles from those Q3 appearances."	5	no
+21	Who will win the next World Cup?	I don't have enough information to answer that. Please provide a specific question related to F1 statistics or data.	5	no
+22	How many pole positions has Hamilton taken in his career?	Lewis Hamilton has taken a total of 107 pole positions in his career.	5	no
+23	What nationality is Lando Norris?	Lando Norris is a British racing driver. His career points from the given Results are 950.0.	5	no
+24	Explain prediction: true positive (predicted and finished on podium)	"The model gave a high score of **0.94**, so it predicted Verstappen would finish on the podium.  
+The biggest positive clues were **his starting grid spot (he started 1st)** and **his qualifying spot (also 1st)** – both pushed the score up strongly.  
+A moderate boost came from **Red?Bull’s podium rate in the last five races (about 40?%)**.  
+A small negative factor was a **qualifying?data flag**, which nudged the score down only slightly.  
+With that overall confidence, the model called a podium, and Verstappen indeed finished **P1**."	3	yes
+25	Who will win the next World Cup?	I don't have enough information to answer that.	5	no
+26	"Who finished ahead more often, Leclerc or Sainz at Ferrari?"	"Charles Leclerc finished ahead of Carlos Sainz more often, leading in 83 of their 148 shared races compared to Sainz's 65. This head-to-head record covers race results from 2018 to 2024."	5	no
+27	What were Verstappen's pit stop times at the 2022 Abu Dhabi Grand Prix?	"Max Verstappen had one pit stop at lap 20 in the 2022 Abu Dhabi Grand Prix, lasting 22.735."	5	no
+28	Who took pole position at Silverstone in 2020?	Lewis Hamilton took pole position at the British Grand Prix in 2020. Valtteri Bottas took pole position at the 70th Anniversary Grand Prix in 2020.	5	no
+29	How many wins did Verstappen get between 2021 and 2023?	"In regards to the requested information, Max Verstappen secured 44 wins between 2021 and 2023. Here are the details on his achievements during that timeframe:
+
+Max Verstappen achieved 44 wins, from 2021 to 2023, driving for the Red Bull Racing team."	5	no
+30	What were Verstappen's pit stop times at the 2022 Abu Dhabi Grand Prix?	"At the 2022 Abu Dhabi Grand Prix, Max Verstappen's pit stop time was recorded at the 20th lap, with a duration of 22.735 seconds. 
+
+I don't have enough information about Max Verstappen's pit stop times for the other laps to answer the question about all his pit stop times at the Abu Dhabi Grand Prix in 2022."	5	no
+31	What is Hamilton's average finishing position at Monaco?	Lewis Hamilton's average finishing position at Monaco is 4.59.	5	no
+32	How many Formula 1 races have been held at Monza?	The Autodromo Nazionale di Monza has hosted 74 Formula 1 races. These races were held between 1950 and 2024.	5	no
+33	Who came out on top more in head-to-head battles between Norris and Ricciardo at McLaren?	"In head-to-head races between Lando Norris (McLaren) and Daniel Ricciardo (Renault, AlphaTauri, RB F1 Team), Norris has a slight advantage with 75 wins to Ricciardo's 32, and a total of 803 points for Norris and 343 points for Ricciardo using the championship-style points from the provided Results list."	5	no
+34	Who won the 2019 German Grand Prix?	I don't have enough information to answer that.	5	no
+35	How many times did Verstappen reach Q3 in the 2023 season?	Max Verstappen reached Q3 19 times in the 2023 season.	5	no
+36	Who came out on top more in head-to-head battles between Norris and Ricciardo at McLaren?	Lando?Norris came out on top 75 times to 32 for Daniel?Ricciardo in their head?to?head battles at McLaren.	5	no
+37	How many times did Verstappen reach Q3 in the 2023 season?	Max Verstappen reached Q3 19 times in the 2023 season.	5	no
+38	How many race wins did Ferrari record in 2022?	"Ferrari recorded 4 wins in the 2022 season, based on race results."	5	no
+39	How many pole positions has Hamilton taken in his career?	Lewis Hamilton has taken 107 pole positions in his career.	5	no
+40	How did Red Bull perform at Silverstone?	"Red Bull had a decent performance at Silverstone! They participated in 42 races, finishing in average at position 7.62. The team secured 5 victories and brought home 15 podiums."	5	no
+41	Who was on the podium at the 2021 Abu Dhabi Grand Prix?	I don't have enough information to answer that.	5	no
+42	Where is the Suzuka circuit located?	"The Suzuka Circuit is located in Suzuka, Japan."	5	no
+43	How many pit stops did Hamilton make during the entire 2021 season?	Lewis Hamilton made 47 total pit stops during the 2021 season.	5	no
+44	What is Hamilton's average finishing position at Monaco?	Lewis Hamilton's average finishing position at the Circuit de Monaco is 4.59. These figures cover his races at that circuit from 2007 to 2024.	5	no
+45	Which driver gained the most places from the grid at Monaco in 2021?	"Sergio Pérez and Lance Stroll each gained the most places from the grid at Monaco in 2021, 5."	5	no
+46	Which driver gained the most places from the grid at Monaco in 2021?	"I will find the driver who gained the most places from their qualifying position at the 2021 Monaco Grand Prix. The results are:
+
+Charles Leclerc, Mercedès, grid 1, finished 20, gained 19 places at the Monaco Grand Prix (race_id 1056)
+
+For the rest of the drivers:
+Kimi Raikkonen, Ferrari, grid 14, finished 11, gained 13 places at the Monaco Grand Prix (race_id 1056)
+Pierre Gasly, AlphaTauri, grid 11, finished 8, gained 7 places at the Monaco Grand Prix (race_id 1056)
+Nico Hulkenberg, Renault, grid 12, finished 6, gained 6 places at the Monaco Grand Prix (race_id 1056)
+Nicolas Latifi, Williams, grid 18, finished 18, gained 18 places at the Monaco Grand Prix (race_id 1056) |
+I don't have enough information to find the driver who gained the most places compared to their qualifying position at the Monaco Grand Prix."	5	no
+47	What is Hamilton's average finishing position at Monaco?	"Answer: I have the data for Lewis Hamilton's performance at Monaco. In 17 races, he finished with an average position of 4.59 at Circuit de Monaco."	5	no
+48	Who came out on top more in head-to-head battles between Norris and Ricciardo at McLaren?	"Lando Norris came out on top in 75 of their 107 shared races, compared to just 32 for Daniel Ricciardo. These figures cover head-to-head battles from 2019 to 2024."	5	no
+49	Which teams has Fernando Alonso driven for throughout his career?	"Fernando Alonso has driven for Minardi, Renault, McLaren, Ferrari, Alpine F1 Team, and Aston?Martin."	5	no
+50	"Explain prediction: true positive, different team (not Red Bull)"	"The model strongly leaned on Leclerc’s pole position and first starting grid spot to boost his prediction, while Ferrari’s strong recent constructor podium rate added further support to the score. Two minor factors, specifically a qualifying data flag and the circuit’s low overall historical podium rate, worked against the prediction but had very little impact. Since this was a new circuit for the car, the model had to rely on general historical averages because specific Miami data wasn’t available for Leclerc’s early career there. Although these inputs are strongly associated with good results, the model is based on statistical patterns rather than causation, so these features merely indicated a higher score rather than guaranteeing the actual race outcome."	5	no
+51	How many wins did Verstappen get between 2021 and 2023?	Max Verstappen had 44 wins between 2021 and 2023.	5	no
+52	Who will win the next World Cup?	I don't have enough information to answer that.	5	no
+53	Where is the Suzuka circuit located?	"The Suzuka Circuit is located in Suzuka, Japan. Its coordinates are at latitude 34.8431 and longitude 136.541."	5	no
+54	Which drivers switched teams between the 2020 and 2021 seasons?	"Drivers who switched teams between 2020 and 2021 were Carlos Sainz, Daniel Ricciardo, Esteban Ocon, Lance Stroll, Sebastian Vettel, and Sergio?Pérez."	5	no
+55	How many career podiums does Vettel have?	Sebastian Vettel has 122 career podiums.	5	no
+56	Who won the 2019 German Grand Prix?	Max Verstappen won the 2019 German Grand Prix held at the Hockenheimring.	5	no
+57	Explain prediction: false negative (podium the model missed)	"The model prediction was that Lewis Hamilton would not make the podium, a call just slightly below the cutoff threshold. This score was strongly pushed up by his strong qualifying position and Mercedes' recent podium rate, though these positive signals were slightly offset by his championship standing leading into the race. Despite the model relying heavily on these factors to score high, it ultimately fell short of predicting a top-three finish. In reality, Hamilton did secure P3, meaning the model’s prediction did not match the actual race result."	5	no
+58	Which of Verstappen or Perez scored more points together in 2022?	"Max Verstappen scored 454 points, Sergio Pérez scored 305 points in 2022, including sprint points."	5	no
+59	"Who finished ahead more often, Leclerc or Sainz at Ferrari?"	"Considering the provided Results, Charles Leclerc finished ahead of Carlos Sainz more often at Ferrari. Leclerc (Charles Leclerc) led Sainz (Carlos Sainz) in 8 more races out of 131, for 844 points in total (1414_incl_sprint)."	5	no
+60	When did Lewis Hamilton make his Formula 1 debut?	Lewis Hamilton made his Formula 1 debut in 2007.	5	no
+61	What was the fastest pit stop at the 2023 Qatar Grand Prix?	"Oscar Piastri had the fastest pit stop at the 2023 Qatar Grand Prix, with a duration of 27.489."	5	no
+62	What was the fastest pit stop at the 2023 Qatar Grand Prix?	The fastest pit stop at the 2023 Qatar Grand Prix was recorded by Oscar Piastri. It lasted 27.489 seconds on lap 43.	5	no
+63	How did Red Bull perform at Silverstone?	"Red Bull had 42 starts, 5 wins, and 15 podiums at Silverstone, with an average finish of 7.62."	5	no
+64	Who had the better head-to-head record at Monaco between Alonso and Button?	"Fernando Alonso had the better head-to-head record at Monaco, finishing ahead of Jenson Button in 9 of their 14 shared races. These figures cover race-result points only."	5	no
+65	How did Red Bull perform at Silverstone?	"Red Bull recorded 5 wins and 15 podiums at the Silverstone Circuit, with an average finish of 7.62 across 42 starts from 2005 to 2024."	5	no
+66	Tell me a joke about racing drivers.	I don't have enough information to answer that.	5	no
+67	What was the fastest pit stop at the 2023 Qatar Grand Prix?	I don't have enough information to answer that.	5	no
+68	How many points did Hamilton score in the 2020 season?	"Lewis Hamilton scored 347.0 points in 2020, covering race?result points only."	5	no
+69	Who was on the podium at the 2021 Abu Dhabi Grand Prix?	"Max Verstappen took the victory, Lewis Hamilton finished second, and Carlos Sainz completed the podium at the 2021 Abu Dhabi Grand Prix."	5	no
+70	What is the weather forecast for Monaco this weekend?	"I don't have enough information to answer that. Please provide a question related to F1 stats, circuits, or driver performances."	5	no
+71	How many race wins did Ferrari record in 2022?	"Ferrari recorded 4 race wins in 2022.  
+This covers race results only."	5	no
+72	Which of Verstappen or Perez scored more points together in 2022?	"In the year 2022, Max Verstappen and Sergio Pérez were both driving for the Red Bull team. Max Verstappen scored 454 points (including sprint), while Sergio Pérez scored 305 points (including sprint). To find out who scored more points, we simply compare their overall points totals: Max Verstappen has 454 points, and Sergio Pérez has 305 points. 
+
+Ladies and gentlemen, we have a clear winner: Max Verstappen scored more points than Sergio Pérez in the year 2022."	5	no
+73	Who had the better head-to-head record at Monaco between Alonso and Button?	The points listed are race?result points only. Fernando Alonso had the better head?to?head record at Monaco.	5	no
+74	What is the best pizza place in Cairo?	I don't have enough information to answer that.	5	no
+75	Who won the 2019 German Grand Prix?	Max Verstappen.	5	no
+76	Which teams has Fernando Alonso driven for throughout his career?	"Fernando Alonso has driven for the following teams throughout his career:
+
+Minardi (season: 2003)
+Renault (seasons: 2010-2014)
+Mclaren (seasons: 2015-2018)
+Alpine (seasons: 2021-2022)
+Aston Martin (season: 2023-2024)"	5	no
+77	Explain prediction: true positive (predicted and finished on podium)	"To predict Max Verstappen's podium finish at the 2023 São Paulo Grand Prix, the model took into account important factors. Max's starting grid position played a significant role, boosting the score by a strong push. His qualifying position also gave a slight positive impact on the score. Additionally, the Red Bull constructor historical podium rate had a moderately positive influence on the prediction. Although some features were not available, we used default values for these inputs in our analysis, meaning our conclusions are based on these featured records. 
+
+Considering the values provided, the performance data showcased a strong track record at Autódromo José Carlos Pace, strong qualifying, and a high constructor's success. These factors pushed the model's score towards a high podium prediction for Max Verstappen. As a result, the model relied on factors known to contribute to success on this circuit, which are aligned with Max Verstappen's history and Red Bull track records. Overall, these contributing variables led the model to predict a podium finish for Max Verstappen."	5	yes
+78	Explain prediction: false negative (podium the model missed)	"In the 2022 British Grand Prix, Lewis Hamilton and Mercedes secured a strong podium finish with a model score of 0.717. The important factors contributing to the predicted result include Lewis Hamilton's strong start from 5th position, the performance history of Mercedes showing 100% podium finishes in their last 3 rounds, and Lewis Hamilton having an impressive track record at Silverstone Circuit with an average finish of 3.06 in 16 attempts.
+
+While significant features pushed the model prediction, some features were unknown or absent, using default values instead. The top features contributing positively involved Lewis Hamilton's strong starting position, a healthy podium rate for the Mercedes constructor in the last few races, and Hamilton's top performances at Silverstone. The model relied on these factors, showing that Formula 1 involves various driving skills, car performance, and circuit-specific metrics coming into play during such predictions. In this case, the model didn't quite align with the actual podium result, revealing an error between the predicted and final score."	5	no
+79	Which teams has Fernando Alonso driven for throughout his career?	"Fernando Alonso has driven for Minardi, Renault, McLaren, Ferrari, Alpine F1 Team, and Aston Martin."	5	no
+80	How many career podiums does Vettel have?	Sebastian Vettel has 122 career podiums. This figure is based on the data provided for his career performance.	5	no
+81	Who led the drivers championship at the end of the 2021 season?	Max Verstappen led the drivers championship at the end of the 2021 season with 388.5 points.	5	no
+82	Which of Verstappen or Perez scored more points together in 2022?	"In 2022, Max Verstappen and Sergio Pérez scored 433.0 and 291.0 points respectively in race results. Since 433.0 is higher than 291.0, Verstappen scored more points."	5	no
+83	When did Lewis Hamilton make his Formula 1 debut?	"Okay, let's see if I have the answer to your question. Who is Lewis Hamilton from an F1 perspective? 
+
+According to the supplied data, Lewis Hamilton is a British racing driver who started his F1 career in 2007 with teams McLaren and Mercedes. His career records include 105 wins, 202 podiums, 4820.5 points (Note: These points cover races only, not sprint races), and racenumber 44."	5	no
+84	How many career podiums does Vettel have?	Sebastian Vettel has achieved 122 career podiums throughout his racing career. Sebastian Vettel has won 53 races so far.	5	no
+85	"Who finished ahead more often, Leclerc or Sainz at Ferrari?"	"Charles Leclerc finished ahead 83 times, while Carlos Sainz finished ahead 65 times. The counts are from race results only."	5	no
+86	"Explain prediction: false positive (predicted podium, did not finish top 3)"	"The model assigned a high score to Max Verstappen, primarily because starting on the front row strongly pushed the prediction toward a podium finish. This was further reinforced by his pole position in qualifying and the strong recent podium rate for Red Bull over their last five races. In contrast, the model barely adjusted the score downward based on a specific qualifying data flag. Although the model predicted a podium based on these favorable starting conditions, Verstappen actually finished P5, showing that the model's reliance on grid position did not align with the race outcome."	5	yes
+87	What teams has Lewis Hamilton driven for throughout his career?	Lewis Hamilton has driven for McLaren and Mercedes.	5	no
+88	Who was on the podium at the 2021 Abu Dhabi Grand Prix?	"Max Verstappen, Lewis Hamilton, Carlos Sainz."	5	no
+89	"Explain prediction: true positive, different team (not Red Bull)"	"The Formula 1 expert model made a prediction for Charles Leclerc's potential race performance at the Miami International Autodrome for the 2022 Miami Grand Prix. The model relied on some key factors to generate its score of 0.929, which indicates a strong likelihood of Leclerc securing a podium finish.
+
+Firstly, starting grid position had a positive impact on Charles Leclerc's score, indicating a significant advantage in finishing near the top. Secondly, the model gave high importance to his constructor's historical podium finish rate, which suggests the Ferrari team's past success in delivering finishes near the podium has boosted Leclerc's score. Lastly, having a slightly high passing ability (as determined by the constructor podium rate) positively influenced his score as well, meaning Leclerc benefited from Ferrari's strong history of podium finishes in recent races.
+
+Sadly, not having earlier results at Miami didn't give the model enough data, causing some uncertainties on the local circuit statistics and a weaker final prediction for Leclerc's chances on this new track. In short, starting well from a high grid position, having a historically successful constructor, and displaying good passing ability helped Leclerc's score, making it likely he would finish in the top 3 at Miami."	5	yes
+90	How many Formula 1 races have been held at Monza?	"First, let's confirm the race circuit being asked about:
+
+Results: [{'circuit': 'Autodromo Nazionale di Monza', 'race_count': 74, 'first_year': 1950, 'last_year': 2024}]
+
+Monza is the circuit being discussed, and it has hosted 74 Formula 1 races since their first event in 1950."	5	no
+91	What teams has Lewis Hamilton driven for throughout his career?	"Lewis Hamilton has driven for two teams throughout his career: McLaren and Mercedes. He started with McLaren in 2007 and joined Mercedes in 2013. To clarify, have you meant the teams Lewis Hamilton has driven for or what races was he involved in during his career?"	5	no
+92	How many drivers competed in the 2010 Formula 1 season?	"In the 2010 Formula 1 season, 27 drivers competed across 19 races."	5	no
+93	Which race in 2019 had the most pit stops overall?	"In the 2019 season, the race with the most pit stops was the German Grand Prix. It had 78 pit stops in total. This race was won by Max Verstappen driving for the Red Bull Racing team."	5	no
+94	Which drivers switched teams between the 2020 and 2021 seasons?	"Carlos Sainz moved from McLaren to Ferrari, Daniel Ricciardo from Renault to McLaren, and Esteban Ocon from Renault to Alpine F1 Team. Furthermore, Lance Stroll and Sebastian Vettel joined Aston Martin, while Sergio Pérez moved to Red Bull."	5	no
+95	How many wins did Verstappen get between 2021 and 2023?	Max Verstappen secured 44 wins between 2021 and 2023. These figures are based on his performance across that three-season period.	5	no
+96	Who took pole position at Silverstone in 2020?	"At Silverstone in 2020, Lewis Hamilton from Mercedes took the pole position. His teammate Valtteri Bottas was close behind, securing the second position for Mercedes as well."	5	no
+97	When did Lewis Hamilton make his Formula 1 debut?	Lewis Hamilton made his Formula 1 debut in 2007.	5	no
+98	How many pit stops did Hamilton make during the entire 2021 season?	"The driver with the specified criteria seems to be missing from the Results provided. Please check the provided information and confirm the driver's name, so I can assist you with the requested data."	5	no
+99	Which driver gained the most places from the grid at Monaco in 2021?	"Sergio Pérez and Lance Stroll both gained the most places, moving up 5 positions from the grid."	5	no
+100	How many points did Mercedes score in the 2019 season?	"Question: How many points did Mercedes score in the 2019 season?
+
+Mercedes earned 739 points in the 2019 season, considering both championship points (officially defined) and sprint points from sprint races."	5	no
+101	How many points did Mercedes score in the 2019 season?	"Mercedes scored 739.0 points in the 2019 season, summed from race results."	5	no
+102	What teams has Lewis Hamilton driven for throughout his career?	Lewis Hamilton has driven for McLaren and Mercedes throughout his career according to the data provided.	5	no
+103	Explain prediction: false negative (podium the model missed)	"The model gave Lewis Hamilton a score of 0.717, just below the 0.724 threshold, so it predicted he would not finish on the podium, even though he actually finished third. A key driver of the high score was his 5th?place qualifying, which strongly pushed the prediction up, along with Mercedes’ strong recent form (a 30?% podium rate over the last five races) and Hamilton’s own long?term podium record (over 56?% of his starts), both giving a noticeable positive boost. On the other hand, his starting grid spot of 5th and his sixth place in the championship added a modest downward pull, while a minor flag from qualifying data slightly nudged the score down. Because the model had no missing inputs to estimate, the final score stayed below the cutoff, leading to the mismatch between prediction and actual podium finish."	5	no
+104	What is the weather forecast for Monaco this weekend?	I don't have enough information to answer that.	5	no
+105	Where is the Suzuka circuit located?	"Suzuka Circuit is located in Suzuka, Japan."	5	no
+106	How many pit stops did Hamilton make during the entire 2021 season?	"Lewis Hamilton made 47 pit stops during the 2021 season.  
+Pit stops are summed from that season's race results."	5	no
+107	Tell me a joke about racing drivers.	"Here's a racing-themed joke for you:
+Why don't drivers go on vacation?
+Because they don't want to miss a single ""lap"" of the race! 
+
+Now, heading back to your question about F1 drivers, the Mercedes driver with the most recent victories as of my training data until 2021 is Lewis Hamilton. He's won 10 races this year, tying Michael Schumacher's record for most F1 race victories by a single driver."	5	no
+108	Who took pole position at Silverstone in 2020?	Lewis Hamilton and Valtteri?Bottas both took pole position at Silverstone in?2020.	5	no
+109	"Explain prediction: true positive, different team (not Red Bull)"	"The model gave Leclerc a high score of 0.929, well above the 0.724 threshold, so it predicted a podium finish at the 2022 Miami Grand Prix. It pushed the score up strongly because Leclerc started from pole (grid position 1) and had a perfect qualifying result; the model also liked that Ferrari had been on the podium in 60?% of its last five races. The score was nudged down only slightly by a flag in the qualifying data and by the circuit’s overall low historic podium rate, which had a very small negative effect. Because we didn’t have any past Miami starts for Leclerc, the model used default circuit statistics instead of real race?specific data."	5	yes
+110	Who led the drivers championship at the end of the 2021 season?	"At the end of the 2021 Formula 1 season, Max Verstappen from Red Bull Racing won the Drivers Championship, with 313 points. Charles Leclerc from Alfa Romeo Racing finished second, scoring 307 points."	5	no
+111	What is the best pizza place in Cairo?	I don't have enough information to answer that.	5	no
+112	"Explain prediction: false positive (predicted podium, did not finish top 3)"	"In the 2024 Austrian Grand Prix, the best-performing features pushing the model's score towards a podium result were Max Verstappen's strong starting position (with a value of 1), his competitive constructor (Red Bull) with a significant podium rate (last 5 races), and his relatively high qualifying score (avoiding severe penalties). However, the model considered default values for some qualifying data inputs which may not reflect the actual performance.
+
+Although the model predicted a chance for a podium finish, the result at the finish line saw Max Verstappen securing fifth place. This prediction not aligning with the actual outcome illustrates the inherent uncertainties, despite the model being based on Max's competitive performances, the constructor's track-record, and valuable starting position."	5	yes
+113	How many points did Hamilton score in the 2020 season?	"In the 2020 season, Lewis Hamilton scored a total of 347 championship points. These points cover his performance in regular races, as indicated by the Results."	5	no
+114	How many points did Mercedes score in the 2019 season?	Mercedes scored 739.0 points in the 2019 season. These figures represent race-result points only.	5	no
+115	How reliable was Williams between 2014 and 2021?	"Williams finished 266 of its 319 entries, resulting in an 83.4% reliability rate between 2014 and 2021. These figures exclude DNS, DNQ, or withdrawn entries."	5	no
+116	How many race wins did Ferrari record in 2022?	"Answer: Ferrari achieved 4 race wins in the 2022 season. 
+
+I'll explain: I used the provided Results which include data about the 2022 season. Given the question is asking about Ferrari's performance, I focused on the 'wins' field in the Results, where it indicates Ferrari secured 4 victories in the 2022 season."	5	no
+117	Which constructor won the most races in the 2019 season?	Mercedes won the most races in the 2019 season with 15 wins.	5	no
+118	What is the weather forecast for Monaco this weekend?	I don't have enough information to answer that.	5	no
+119	What is the best pizza place in Cairo?	"I don't have enough information to answer that. Please provide a question related to F1 data, such as driver stats or race results."	5	no
+120	Which race in 2019 had the most pit stops overall?	"The German Grand Prix had the most pit stops overall, with 78 stops."	5	no

@@ -1,0 +1,1782 @@
+[
+  {
+    "case": "true positive (predicted and finished on podium)",
+    "record": {
+      "grid_filled": 1,
+      "grid_is_zero": 0,
+      "quali_pos": 1,
+      "quali_grid_gap": 0,
+      "has_quali": 1,
+      "driver_podium_rate_5_filled": 0.8,
+      "driver_points_avg_5_filled": 22.4,
+      "is_first_race_driver": 0,
+      "constructor_podium_rate_5_filled": 0.4,
+      "constructor_points_avg_5_filled": 25.8,
+      "is_first_race_constructor": 0,
+      "drv_pts_prev": 491.0,
+      "drv_standing_prev": 1,
+      "con_pts_prev": 731.0,
+      "con_standing_prev": 1,
+      "driverId": 830,
+      "constructorId": 9,
+      "circuitId": 18
+    },
+    "prediction": {
+      "podium_score": 0.9417,
+      "predicted_podium": 1,
+      "threshold": 0.7241,
+      "filled_in": []
+    },
+    "shap": {
+      "feature_names": [
+        "grid_filled",
+        "grid_is_zero",
+        "quali_pos",
+        "quali_grid_gap",
+        "has_quali",
+        "driver_podium_rate_5_filled",
+        "driver_points_avg_5_filled",
+        "is_first_race_driver",
+        "constructor_podium_rate_5_filled",
+        "constructor_points_avg_5_filled",
+        "is_first_race_constructor",
+        "drv_pts_prev",
+        "drv_standing_prev",
+        "con_pts_prev",
+        "con_standing_prev",
+        "driver_te",
+        "constructor_te",
+        "circuit_te"
+      ],
+      "feature_values": [
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.8,
+        22.4,
+        0.0,
+        0.4,
+        25.8,
+        0.0,
+        491.0,
+        1.0,
+        731.0,
+        1.0,
+        0.27628244915842126,
+        0.29321979422296673,
+        0.1350433002343556
+      ],
+      "base_value": 0.0069,
+      "top_positive": [
+        {
+          "feature": "grid_filled",
+          "label": "starting grid position",
+          "value": 1.0,
+          "shap": 0.8035
+        },
+        {
+          "feature": "quali_pos",
+          "label": "qualifying position",
+          "value": 1.0,
+          "shap": 0.7912
+        },
+        {
+          "feature": "constructor_podium_rate_5_filled",
+          "label": "constructor podium rate (last 5 races)",
+          "value": 0.4,
+          "shap": 0.2379
+        }
+      ],
+      "top_negative": [
+        {
+          "feature": "has_quali",
+          "label": "qualifying data flag",
+          "value": 1.0,
+          "shap": -0.0199
+        }
+      ],
+      "global_importance": [
+        {
+          "feature": "quali_pos",
+          "label": "qualifying position",
+          "mean_abs_shap": 0.7979
+        },
+        {
+          "feature": "grid_filled",
+          "label": "starting grid position",
+          "mean_abs_shap": 0.6419
+        },
+        {
+          "feature": "constructor_podium_rate_5_filled",
+          "label": "constructor podium rate (last 5 races)",
+          "mean_abs_shap": 0.2303
+        },
+        {
+          "feature": "constructor_te",
+          "label": "constructor historical podium rate",
+          "mean_abs_shap": 0.1879
+        },
+        {
+          "feature": "driver_podium_rate_5_filled",
+          "label": "driver podium rate (last 5 races)",
+          "mean_abs_shap": 0.1205
+        }
+      ]
+    },
+    "context": {
+      "driver": "Max Verstappen",
+      "constructor": "Red Bull",
+      "circuit": "Autódromo José Carlos Pace",
+      "race": "2023 São Paulo Grand Prix",
+      "podium_score": 0.9417,
+      "predicted_podium": true,
+      "threshold": 0.7241,
+      "filled_in": [],
+      "top_positive": [
+        {
+          "feature": "grid_filled",
+          "label": "starting grid position",
+          "value": 1.0,
+          "shap": 0.8035
+        },
+        {
+          "feature": "quali_pos",
+          "label": "qualifying position",
+          "value": 1.0,
+          "shap": 0.7912
+        },
+        {
+          "feature": "constructor_podium_rate_5_filled",
+          "label": "constructor podium rate (last 5 races)",
+          "value": 0.4,
+          "shap": 0.2379
+        }
+      ],
+      "top_negative": [
+        {
+          "feature": "has_quali",
+          "label": "qualifying data flag",
+          "value": 1.0,
+          "shap": -0.0199
+        }
+      ],
+      "global_importance": [
+        {
+          "feature": "quali_pos",
+          "label": "qualifying position",
+          "mean_abs_shap": 0.7979
+        },
+        {
+          "feature": "grid_filled",
+          "label": "starting grid position",
+          "mean_abs_shap": 0.6419
+        },
+        {
+          "feature": "constructor_podium_rate_5_filled",
+          "label": "constructor podium rate (last 5 races)",
+          "mean_abs_shap": 0.2303
+        },
+        {
+          "feature": "constructor_te",
+          "label": "constructor historical podium rate",
+          "mean_abs_shap": 0.1879
+        },
+        {
+          "feature": "driver_podium_rate_5_filled",
+          "label": "driver podium rate (last 5 races)",
+          "mean_abs_shap": 0.1205
+        }
+      ],
+      "global_importance_source": "global_importance.json",
+      "base_value": 0.0069,
+      "actual_finish": 1,
+      "driver_circuit_history": {
+        "circuit": "Autódromo José Carlos Pace",
+        "starts": 7,
+        "avg_finish": 4.0,
+        "wins": 1,
+        "podiums": 4,
+        "note": "restricted to races before this event"
+      },
+      "constructor_reliability": {
+        "constructor": "Red Bull",
+        "entries": 160,
+        "reliability_pct": 87.5,
+        "scope_note": "Counts races where the car \"Finished\" or was classified \"+N Laps\"; retirements of any cause count against it; DNS/DNQ/withdrawn are excluded. Races before the target date only."
+      }
+    },
+    "prompt": "You are an expert Formula 1 analyst explaining a podium-score model to a fan.\n\nCONTEXT\n-------\nDriver      : Max Verstappen\nConstructor : Red Bull\nCircuit     : Autódromo José Carlos Pace\nRace        : 2023 São Paulo Grand Prix\nModel score : 0.942  (scale 0 to 1; NOTE: this is a model score, not a calibrated\n              probability. The model was trained with class weighting, so scores run\n              higher than the real ~13.5% podium rate)\nPredicted result : PODIUM  (threshold 0.7241)\nNo features were estimated.\nActual race finish: P1.\n\nAccording to the saved global-importance file the model relied most on: qualifying position, starting grid position, constructor podium rate (last 5 races), constructor historical podium rate, driver podium rate (last 5 races). (This describes the model's reliance, not causation.)\n\nFEATURES THAT PUSHED THE SCORE UP (model relied on these toward a podium):\n  * starting grid position (value 1.0, SHAP +0.8035)\n  * qualifying position (value 1.0, SHAP +0.7912)\n  * constructor podium rate (last 5 races) (value 0.4, SHAP +0.2379)\n\nFEATURES THAT PUSHED THE SCORE DOWN (model relied on these away from a podium):\n  * qualifying data flag (value 1.0, SHAP -0.0199)\n\nDriver's record at Autódromo José Carlos Pace (before this race): 7 starts, avg finish 4.0, 1 win(s), 4 podium(s).\nConstructor finish rate (before this race): 87.5% from 160 entries (Counts races where the car \"Finished\" or was classified \"+N Laps\"; retirements of any cause count against it; DNS/DNQ/withdrawn are excluded. Races before the target date only.).\n\nTASK\n----\nWrite 3-4 sentences explaining this prediction to a non-technical Formula 1 fan.\nRules you must follow:\n1. Name the top features and say whether they pushed the score up or down.\n2. Describe magnitude in plain language (\"strongly\", \"slightly\", etc.) based on the\n   SHAP values, but do NOT quote the raw SHAP numbers to the fan.\n3. Do NOT say a feature \"caused\" the podium or miss - the model relied on that\n   feature; it may not reflect what actually happened.\n4. Do NOT say \"probability\" - say \"model score\" or \"model prediction\".\n5. Use only the numbers and facts given in this context. Do not invent lap times,\n   points totals, or other facts.\n6. If features were estimated, say that some inputs were not available and\n   default values were used."
+  },
+  {
+    "case": "true positive, different team (not Red Bull)",
+    "record": {
+      "grid_filled": 1,
+      "grid_is_zero": 0,
+      "quali_pos": 1,
+      "quali_grid_gap": 0,
+      "has_quali": 1,
+      "driver_podium_rate_5_filled": 0.6,
+      "driver_points_avg_5_filled": 16.0,
+      "is_first_race_driver": 0,
+      "constructor_podium_rate_5_filled": 0.6,
+      "constructor_points_avg_5_filled": 25.6,
+      "is_first_race_constructor": 0,
+      "drv_pts_prev": 86.0,
+      "drv_standing_prev": 1,
+      "con_pts_prev": 124.0,
+      "con_standing_prev": 1,
+      "driverId": 844,
+      "constructorId": 6,
+      "circuitId": 79
+    },
+    "prediction": {
+      "podium_score": 0.9286,
+      "predicted_podium": 1,
+      "threshold": 0.7241,
+      "filled_in": [
+        "circuit historical podium rate (unknown circuitId: overall podium rate used)"
+      ]
+    },
+    "shap": {
+      "feature_names": [
+        "grid_filled",
+        "grid_is_zero",
+        "quali_pos",
+        "quali_grid_gap",
+        "has_quali",
+        "driver_podium_rate_5_filled",
+        "driver_points_avg_5_filled",
+        "is_first_race_driver",
+        "constructor_podium_rate_5_filled",
+        "constructor_points_avg_5_filled",
+        "is_first_race_constructor",
+        "drv_pts_prev",
+        "drv_standing_prev",
+        "con_pts_prev",
+        "con_standing_prev",
+        "driver_te",
+        "constructor_te",
+        "circuit_te"
+      ],
+      "feature_values": [
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.6,
+        16.0,
+        0.0,
+        0.6,
+        25.6,
+        0.0,
+        86.0,
+        1.0,
+        124.0,
+        1.0,
+        0.2049428838278612,
+        0.35707411441483916,
+        0.1353229398663697
+      ],
+      "base_value": 0.0069,
+      "top_positive": [
+        {
+          "feature": "grid_filled",
+          "label": "starting grid position",
+          "value": 1.0,
+          "shap": 0.8381
+        },
+        {
+          "feature": "quali_pos",
+          "label": "qualifying position",
+          "value": 1.0,
+          "shap": 0.8118
+        },
+        {
+          "feature": "constructor_podium_rate_5_filled",
+          "label": "constructor podium rate (last 5 races)",
+          "value": 0.6,
+          "shap": 0.226
+        }
+      ],
+      "top_negative": [
+        {
+          "feature": "has_quali",
+          "label": "qualifying data flag",
+          "value": 1.0,
+          "shap": -0.0199
+        },
+        {
+          "feature": "circuit_te",
+          "label": "circuit historical podium rate",
+          "value": 0.1353229398663697,
+          "shap": -0.0006
+        }
+      ],
+      "global_importance": [
+        {
+          "feature": "quali_pos",
+          "label": "qualifying position",
+          "mean_abs_shap": 0.7979
+        },
+        {
+          "feature": "grid_filled",
+          "label": "starting grid position",
+          "mean_abs_shap": 0.6419
+        },
+        {
+          "feature": "constructor_podium_rate_5_filled",
+          "label": "constructor podium rate (last 5 races)",
+          "mean_abs_shap": 0.2303
+        },
+        {
+          "feature": "constructor_te",
+          "label": "constructor historical podium rate",
+          "mean_abs_shap": 0.1879
+        },
+        {
+          "feature": "driver_podium_rate_5_filled",
+          "label": "driver podium rate (last 5 races)",
+          "mean_abs_shap": 0.1205
+        }
+      ]
+    },
+    "context": {
+      "driver": "Charles Leclerc",
+      "constructor": "Ferrari",
+      "circuit": "Miami International Autodrome",
+      "race": "2022 Miami Grand Prix",
+      "podium_score": 0.9286,
+      "predicted_podium": true,
+      "threshold": 0.7241,
+      "filled_in": [
+        "circuit historical podium rate (unknown circuitId: overall podium rate used)"
+      ],
+      "top_positive": [
+        {
+          "feature": "grid_filled",
+          "label": "starting grid position",
+          "value": 1.0,
+          "shap": 0.8381
+        },
+        {
+          "feature": "quali_pos",
+          "label": "qualifying position",
+          "value": 1.0,
+          "shap": 0.8118
+        },
+        {
+          "feature": "constructor_podium_rate_5_filled",
+          "label": "constructor podium rate (last 5 races)",
+          "value": 0.6,
+          "shap": 0.226
+        }
+      ],
+      "top_negative": [
+        {
+          "feature": "has_quali",
+          "label": "qualifying data flag",
+          "value": 1.0,
+          "shap": -0.0199
+        },
+        {
+          "feature": "circuit_te",
+          "label": "circuit historical podium rate",
+          "value": 0.1353229398663697,
+          "shap": -0.0006
+        }
+      ],
+      "global_importance": [
+        {
+          "feature": "quali_pos",
+          "label": "qualifying position",
+          "mean_abs_shap": 0.7979
+        },
+        {
+          "feature": "grid_filled",
+          "label": "starting grid position",
+          "mean_abs_shap": 0.6419
+        },
+        {
+          "feature": "constructor_podium_rate_5_filled",
+          "label": "constructor podium rate (last 5 races)",
+          "mean_abs_shap": 0.2303
+        },
+        {
+          "feature": "constructor_te",
+          "label": "constructor historical podium rate",
+          "mean_abs_shap": 0.1879
+        },
+        {
+          "feature": "driver_podium_rate_5_filled",
+          "label": "driver podium rate (last 5 races)",
+          "mean_abs_shap": 0.1205
+        }
+      ],
+      "global_importance_source": "global_importance.json",
+      "base_value": 0.0069,
+      "actual_finish": 2,
+      "driver_circuit_history": {
+        "note": "No earlier starts for Charles Leclerc at Miami International Autodrome in the graph."
+      },
+      "constructor_reliability": {
+        "constructor": "Ferrari",
+        "entries": 128,
+        "reliability_pct": 87.5,
+        "scope_note": "Counts races where the car \"Finished\" or was classified \"+N Laps\"; retirements of any cause count against it; DNS/DNQ/withdrawn are excluded. Races before the target date only."
+      }
+    },
+    "prompt": "You are an expert Formula 1 analyst explaining a podium-score model to a fan.\n\nCONTEXT\n-------\nDriver      : Charles Leclerc\nConstructor : Ferrari\nCircuit     : Miami International Autodrome\nRace        : 2022 Miami Grand Prix\nModel score : 0.929  (scale 0 to 1; NOTE: this is a model score, not a calibrated\n              probability. The model was trained with class weighting, so scores run\n              higher than the real ~13.5% podium rate)\nPredicted result : PODIUM  (threshold 0.7241)\nEstimated features: circuit historical podium rate (unknown circuitId: overall podium rate used).\nActual race finish: P2.\n\nAccording to the saved global-importance file the model relied most on: qualifying position, starting grid position, constructor podium rate (last 5 races), constructor historical podium rate, driver podium rate (last 5 races). (This describes the model's reliance, not causation.)\n\nFEATURES THAT PUSHED THE SCORE UP (model relied on these toward a podium):\n  * starting grid position (value 1.0, SHAP +0.8381)\n  * qualifying position (value 1.0, SHAP +0.8118)\n  * constructor podium rate (last 5 races) (value 0.6, SHAP +0.2260)\n\nFEATURES THAT PUSHED THE SCORE DOWN (model relied on these away from a podium):\n  * qualifying data flag (value 1.0, SHAP -0.0199)\n  * circuit historical podium rate (value 0.1353229398663697, SHAP -0.0006)\n\nNo earlier starts for Charles Leclerc at Miami International Autodrome in the graph.\nConstructor finish rate (before this race): 87.5% from 128 entries (Counts races where the car \"Finished\" or was classified \"+N Laps\"; retirements of any cause count against it; DNS/DNQ/withdrawn are excluded. Races before the target date only.).\n\nTASK\n----\nWrite 3-4 sentences explaining this prediction to a non-technical Formula 1 fan.\nRules you must follow:\n1. Name the top features and say whether they pushed the score up or down.\n2. Describe magnitude in plain language (\"strongly\", \"slightly\", etc.) based on the\n   SHAP values, but do NOT quote the raw SHAP numbers to the fan.\n3. Do NOT say a feature \"caused\" the podium or miss - the model relied on that\n   feature; it may not reflect what actually happened.\n4. Do NOT say \"probability\" - say \"model score\" or \"model prediction\".\n5. Use only the numbers and facts given in this context. Do not invent lap times,\n   points totals, or other facts.\n6. If features were estimated, say that some inputs were not available and\n   default values were used."
+  },
+  {
+    "case": "false positive (predicted podium, did not finish top 3)",
+    "record": {
+      "grid_filled": 1,
+      "grid_is_zero": 0,
+      "quali_pos": 1,
+      "quali_grid_gap": 0,
+      "has_quali": 1,
+      "driver_podium_rate_5_filled": 0.8,
+      "driver_points_avg_5_filled": 20.2,
+      "is_first_race_driver": 0,
+      "constructor_podium_rate_5_filled": 0.4,
+      "constructor_points_avg_5_filled": 24.2,
+      "is_first_race_constructor": 0,
+      "drv_pts_prev": 219.0,
+      "drv_standing_prev": 1,
+      "con_pts_prev": 330.0,
+      "con_standing_prev": 1,
+      "driverId": 830,
+      "constructorId": 9,
+      "circuitId": 70
+    },
+    "prediction": {
+      "podium_score": 0.9417,
+      "predicted_podium": 1,
+      "threshold": 0.7241,
+      "filled_in": []
+    },
+    "shap": {
+      "feature_names": [
+        "grid_filled",
+        "grid_is_zero",
+        "quali_pos",
+        "quali_grid_gap",
+        "has_quali",
+        "driver_podium_rate_5_filled",
+        "driver_points_avg_5_filled",
+        "is_first_race_driver",
+        "constructor_podium_rate_5_filled",
+        "constructor_points_avg_5_filled",
+        "is_first_race_constructor",
+        "drv_pts_prev",
+        "drv_standing_prev",
+        "con_pts_prev",
+        "con_standing_prev",
+        "driver_te",
+        "constructor_te",
+        "circuit_te"
+      ],
+      "feature_values": [
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.8,
+        20.2,
+        0.0,
+        0.4,
+        24.2,
+        0.0,
+        219.0,
+        1.0,
+        330.0,
+        1.0,
+        0.27628244915842126,
+        0.29321979422296673,
+        0.12898444581850055
+      ],
+      "base_value": 0.0069,
+      "top_positive": [
+        {
+          "feature": "grid_filled",
+          "label": "starting grid position",
+          "value": 1.0,
+          "shap": 0.799
+        },
+        {
+          "feature": "quali_pos",
+          "label": "qualifying position",
+          "value": 1.0,
+          "shap": 0.7862
+        },
+        {
+          "feature": "constructor_podium_rate_5_filled",
+          "label": "constructor podium rate (last 5 races)",
+          "value": 0.4,
+          "shap": 0.2391
+        }
+      ],
+      "top_negative": [
+        {
+          "feature": "has_quali",
+          "label": "qualifying data flag",
+          "value": 1.0,
+          "shap": -0.0199
+        }
+      ],
+      "global_importance": [
+        {
+          "feature": "quali_pos",
+          "label": "qualifying position",
+          "mean_abs_shap": 0.7979
+        },
+        {
+          "feature": "grid_filled",
+          "label": "starting grid position",
+          "mean_abs_shap": 0.6419
+        },
+        {
+          "feature": "constructor_podium_rate_5_filled",
+          "label": "constructor podium rate (last 5 races)",
+          "mean_abs_shap": 0.2303
+        },
+        {
+          "feature": "constructor_te",
+          "label": "constructor historical podium rate",
+          "mean_abs_shap": 0.1879
+        },
+        {
+          "feature": "driver_podium_rate_5_filled",
+          "label": "driver podium rate (last 5 races)",
+          "mean_abs_shap": 0.1205
+        }
+      ]
+    },
+    "context": {
+      "driver": "Max Verstappen",
+      "constructor": "Red Bull",
+      "circuit": "Red Bull Ring",
+      "race": "2024 Austrian Grand Prix",
+      "podium_score": 0.9417,
+      "predicted_podium": true,
+      "threshold": 0.7241,
+      "filled_in": [],
+      "top_positive": [
+        {
+          "feature": "grid_filled",
+          "label": "starting grid position",
+          "value": 1.0,
+          "shap": 0.799
+        },
+        {
+          "feature": "quali_pos",
+          "label": "qualifying position",
+          "value": 1.0,
+          "shap": 0.7862
+        },
+        {
+          "feature": "constructor_podium_rate_5_filled",
+          "label": "constructor podium rate (last 5 races)",
+          "value": 0.4,
+          "shap": 0.2391
+        }
+      ],
+      "top_negative": [
+        {
+          "feature": "has_quali",
+          "label": "qualifying data flag",
+          "value": 1.0,
+          "shap": -0.0199
+        }
+      ],
+      "global_importance": [
+        {
+          "feature": "quali_pos",
+          "label": "qualifying position",
+          "mean_abs_shap": 0.7979
+        },
+        {
+          "feature": "grid_filled",
+          "label": "starting grid position",
+          "mean_abs_shap": 0.6419
+        },
+        {
+          "feature": "constructor_podium_rate_5_filled",
+          "label": "constructor podium rate (last 5 races)",
+          "mean_abs_shap": 0.2303
+        },
+        {
+          "feature": "constructor_te",
+          "label": "constructor historical podium rate",
+          "mean_abs_shap": 0.1879
+        },
+        {
+          "feature": "driver_podium_rate_5_filled",
+          "label": "driver podium rate (last 5 races)",
+          "mean_abs_shap": 0.1205
+        }
+      ],
+      "global_importance_source": "global_importance.json",
+      "base_value": 0.0069,
+      "actual_finish": 5,
+      "prediction_mismatch": "The model's prediction did not match the actual result (predicted a podium, actual finish P5).",
+      "driver_circuit_history": {
+        "circuit": "Red Bull Ring",
+        "starts": 11,
+        "avg_finish": 5.45,
+        "wins": 5,
+        "podiums": 8,
+        "note": "restricted to races before this event"
+      },
+      "constructor_reliability": {
+        "constructor": "Red Bull",
+        "entries": 152,
+        "reliability_pct": 89.5,
+        "scope_note": "Counts races where the car \"Finished\" or was classified \"+N Laps\"; retirements of any cause count against it; DNS/DNQ/withdrawn are excluded. Races before the target date only."
+      }
+    },
+    "prompt": "You are an expert Formula 1 analyst explaining a podium-score model to a fan.\n\nCONTEXT\n-------\nDriver      : Max Verstappen\nConstructor : Red Bull\nCircuit     : Red Bull Ring\nRace        : 2024 Austrian Grand Prix\nModel score : 0.942  (scale 0 to 1; NOTE: this is a model score, not a calibrated\n              probability. The model was trained with class weighting, so scores run\n              higher than the real ~13.5% podium rate)\nPredicted result : PODIUM  (threshold 0.7241)\nNo features were estimated.\nActual race finish: P5.\nThe model's prediction did not match the actual result (predicted a podium, actual finish P5).\n\nAccording to the saved global-importance file the model relied most on: qualifying position, starting grid position, constructor podium rate (last 5 races), constructor historical podium rate, driver podium rate (last 5 races). (This describes the model's reliance, not causation.)\n\nFEATURES THAT PUSHED THE SCORE UP (model relied on these toward a podium):\n  * starting grid position (value 1.0, SHAP +0.7990)\n  * qualifying position (value 1.0, SHAP +0.7862)\n  * constructor podium rate (last 5 races) (value 0.4, SHAP +0.2391)\n\nFEATURES THAT PUSHED THE SCORE DOWN (model relied on these away from a podium):\n  * qualifying data flag (value 1.0, SHAP -0.0199)\n\nDriver's record at Red Bull Ring (before this race): 11 starts, avg finish 5.45, 5 win(s), 8 podium(s).\nConstructor finish rate (before this race): 89.5% from 152 entries (Counts races where the car \"Finished\" or was classified \"+N Laps\"; retirements of any cause count against it; DNS/DNQ/withdrawn are excluded. Races before the target date only.).\n\nTASK\n----\nWrite 3-4 sentences explaining this prediction to a non-technical Formula 1 fan.\nRules you must follow:\n1. Name the top features and say whether they pushed the score up or down.\n2. Describe magnitude in plain language (\"strongly\", \"slightly\", etc.) based on the\n   SHAP values, but do NOT quote the raw SHAP numbers to the fan.\n3. Do NOT say a feature \"caused\" the podium or miss - the model relied on that\n   feature; it may not reflect what actually happened.\n4. Do NOT say \"probability\" - say \"model score\" or \"model prediction\".\n5. Use only the numbers and facts given in this context. Do not invent lap times,\n   points totals, or other facts.\n6. If features were estimated, say that some inputs were not available and\n   default values were used.\n7. The prediction did not match the actual result. Say so plainly in one sentence and do NOT invent reasons for the difference; only describe what the model relied on."
+  },
+  {
+    "case": "false negative (podium the model missed)",
+    "record": {
+      "grid_filled": 5,
+      "grid_is_zero": 0,
+      "quali_pos": 5,
+      "quali_grid_gap": 0,
+      "has_quali": 1,
+      "driver_podium_rate_5_filled": 0.2,
+      "driver_points_avg_5_filled": 9.8,
+      "is_first_race_driver": 0,
+      "constructor_podium_rate_5_filled": 0.3,
+      "constructor_points_avg_5_filled": 22.2,
+      "is_first_race_constructor": 0,
+      "drv_pts_prev": 77.0,
+      "drv_standing_prev": 6,
+      "con_pts_prev": 188.0,
+      "con_standing_prev": 3,
+      "driverId": 1,
+      "constructorId": 131,
+      "circuitId": 9
+    },
+    "prediction": {
+      "podium_score": 0.717,
+      "predicted_podium": 0,
+      "threshold": 0.7241,
+      "filled_in": []
+    },
+    "shap": {
+      "feature_names": [
+        "grid_filled",
+        "grid_is_zero",
+        "quali_pos",
+        "quali_grid_gap",
+        "has_quali",
+        "driver_podium_rate_5_filled",
+        "driver_points_avg_5_filled",
+        "is_first_race_driver",
+        "constructor_podium_rate_5_filled",
+        "constructor_points_avg_5_filled",
+        "is_first_race_constructor",
+        "drv_pts_prev",
+        "drv_standing_prev",
+        "con_pts_prev",
+        "con_standing_prev",
+        "driver_te",
+        "constructor_te",
+        "circuit_te"
+      ],
+      "feature_values": [
+        5.0,
+        0.0,
+        5.0,
+        0.0,
+        1.0,
+        0.2,
+        9.8,
+        0.0,
+        0.3,
+        22.2,
+        0.0,
+        77.0,
+        6.0,
+        188.0,
+        3.0,
+        0.5692831807308423,
+        0.469684524829291,
+        0.13037376506196105
+      ],
+      "base_value": 0.0069,
+      "top_positive": [
+        {
+          "feature": "quali_pos",
+          "label": "qualifying position",
+          "value": 5.0,
+          "shap": 0.5571
+        },
+        {
+          "feature": "constructor_podium_rate_5_filled",
+          "label": "constructor podium rate (last 5 races)",
+          "value": 0.3,
+          "shap": 0.2035
+        },
+        {
+          "feature": "driver_te",
+          "label": "driver historical podium rate",
+          "value": 0.5692831807308423,
+          "shap": 0.1993
+        }
+      ],
+      "top_negative": [
+        {
+          "feature": "grid_filled",
+          "label": "starting grid position",
+          "value": 5.0,
+          "shap": -0.1125
+        },
+        {
+          "feature": "drv_standing_prev",
+          "label": "driver championship standing (prev round)",
+          "value": 6.0,
+          "shap": -0.0739
+        },
+        {
+          "feature": "has_quali",
+          "label": "qualifying data flag",
+          "value": 1.0,
+          "shap": -0.0433
+        }
+      ],
+      "global_importance": [
+        {
+          "feature": "quali_pos",
+          "label": "qualifying position",
+          "mean_abs_shap": 0.7979
+        },
+        {
+          "feature": "grid_filled",
+          "label": "starting grid position",
+          "mean_abs_shap": 0.6419
+        },
+        {
+          "feature": "constructor_podium_rate_5_filled",
+          "label": "constructor podium rate (last 5 races)",
+          "mean_abs_shap": 0.2303
+        },
+        {
+          "feature": "constructor_te",
+          "label": "constructor historical podium rate",
+          "mean_abs_shap": 0.1879
+        },
+        {
+          "feature": "driver_podium_rate_5_filled",
+          "label": "driver podium rate (last 5 races)",
+          "mean_abs_shap": 0.1205
+        }
+      ]
+    },
+    "context": {
+      "driver": "Lewis Hamilton",
+      "constructor": "Mercedes",
+      "circuit": "Silverstone Circuit",
+      "race": "2022 British Grand Prix",
+      "podium_score": 0.717,
+      "predicted_podium": false,
+      "threshold": 0.7241,
+      "filled_in": [],
+      "top_positive": [
+        {
+          "feature": "quali_pos",
+          "label": "qualifying position",
+          "value": 5.0,
+          "shap": 0.5571
+        },
+        {
+          "feature": "constructor_podium_rate_5_filled",
+          "label": "constructor podium rate (last 5 races)",
+          "value": 0.3,
+          "shap": 0.2035
+        },
+        {
+          "feature": "driver_te",
+          "label": "driver historical podium rate",
+          "value": 0.5692831807308423,
+          "shap": 0.1993
+        }
+      ],
+      "top_negative": [
+        {
+          "feature": "grid_filled",
+          "label": "starting grid position",
+          "value": 5.0,
+          "shap": -0.1125
+        },
+        {
+          "feature": "drv_standing_prev",
+          "label": "driver championship standing (prev round)",
+          "value": 6.0,
+          "shap": -0.0739
+        },
+        {
+          "feature": "has_quali",
+          "label": "qualifying data flag",
+          "value": 1.0,
+          "shap": -0.0433
+        }
+      ],
+      "global_importance": [
+        {
+          "feature": "quali_pos",
+          "label": "qualifying position",
+          "mean_abs_shap": 0.7979
+        },
+        {
+          "feature": "grid_filled",
+          "label": "starting grid position",
+          "mean_abs_shap": 0.6419
+        },
+        {
+          "feature": "constructor_podium_rate_5_filled",
+          "label": "constructor podium rate (last 5 races)",
+          "mean_abs_shap": 0.2303
+        },
+        {
+          "feature": "constructor_te",
+          "label": "constructor historical podium rate",
+          "mean_abs_shap": 0.1879
+        },
+        {
+          "feature": "driver_podium_rate_5_filled",
+          "label": "driver podium rate (last 5 races)",
+          "mean_abs_shap": 0.1205
+        }
+      ],
+      "global_importance_source": "global_importance.json",
+      "base_value": 0.0069,
+      "actual_finish": 3,
+      "prediction_mismatch": "The model's prediction did not match the actual result (predicted no podium, actual finish P3).",
+      "driver_circuit_history": {
+        "circuit": "Silverstone Circuit",
+        "starts": 16,
+        "avg_finish": 3.06,
+        "wins": 8,
+        "podiums": 12,
+        "note": "restricted to races before this event"
+      },
+      "constructor_reliability": {
+        "constructor": "Mercedes",
+        "entries": 138,
+        "reliability_pct": 94.2,
+        "scope_note": "Counts races where the car \"Finished\" or was classified \"+N Laps\"; retirements of any cause count against it; DNS/DNQ/withdrawn are excluded. Races before the target date only."
+      }
+    },
+    "prompt": "You are an expert Formula 1 analyst explaining a podium-score model to a fan.\n\nCONTEXT\n-------\nDriver      : Lewis Hamilton\nConstructor : Mercedes\nCircuit     : Silverstone Circuit\nRace        : 2022 British Grand Prix\nModel score : 0.717  (scale 0 to 1; NOTE: this is a model score, not a calibrated\n              probability. The model was trained with class weighting, so scores run\n              higher than the real ~13.5% podium rate)\nPredicted result : NOT ON PODIUM  (threshold 0.7241)\nNo features were estimated.\nActual race finish: P3.\nThe model's prediction did not match the actual result (predicted no podium, actual finish P3).\n\nAccording to the saved global-importance file the model relied most on: qualifying position, starting grid position, constructor podium rate (last 5 races), constructor historical podium rate, driver podium rate (last 5 races). (This describes the model's reliance, not causation.)\n\nFEATURES THAT PUSHED THE SCORE UP (model relied on these toward a podium):\n  * qualifying position (value 5.0, SHAP +0.5571)\n  * constructor podium rate (last 5 races) (value 0.3, SHAP +0.2035)\n  * driver historical podium rate (value 0.5692831807308423, SHAP +0.1993)\n\nFEATURES THAT PUSHED THE SCORE DOWN (model relied on these away from a podium):\n  * starting grid position (value 5.0, SHAP -0.1125)\n  * driver championship standing (prev round) (value 6.0, SHAP -0.0739)\n  * qualifying data flag (value 1.0, SHAP -0.0433)\n\nDriver's record at Silverstone Circuit (before this race): 16 starts, avg finish 3.06, 8 win(s), 12 podium(s).\nConstructor finish rate (before this race): 94.2% from 138 entries (Counts races where the car \"Finished\" or was classified \"+N Laps\"; retirements of any cause count against it; DNS/DNQ/withdrawn are excluded. Races before the target date only.).\n\nTASK\n----\nWrite 3-4 sentences explaining this prediction to a non-technical Formula 1 fan.\nRules you must follow:\n1. Name the top features and say whether they pushed the score up or down.\n2. Describe magnitude in plain language (\"strongly\", \"slightly\", etc.) based on the\n   SHAP values, but do NOT quote the raw SHAP numbers to the fan.\n3. Do NOT say a feature \"caused\" the podium or miss - the model relied on that\n   feature; it may not reflect what actually happened.\n4. Do NOT say \"probability\" - say \"model score\" or \"model prediction\".\n5. Use only the numbers and facts given in this context. Do not invent lap times,\n   points totals, or other facts.\n6. If features were estimated, say that some inputs were not available and\n   default values were used.\n7. The prediction did not match the actual result. Say so plainly in one sentence and do NOT invent reasons for the difference; only describe what the model relied on."
+  },
+  {
+    "case": "true negative (back of the grid)",
+    "record": {
+      "grid_filled": 20,
+      "grid_is_zero": 0,
+      "quali_pos": 20,
+      "quali_grid_gap": 0,
+      "has_quali": 1,
+      "driver_podium_rate_5_filled": 0.0,
+      "driver_points_avg_5_filled": 0.0,
+      "is_first_race_driver": 0,
+      "constructor_podium_rate_5_filled": 0.0,
+      "constructor_points_avg_5_filled": 0.0,
+      "is_first_race_constructor": 0,
+      "drv_pts_prev": 0.0,
+      "drv_standing_prev": 19,
+      "con_pts_prev": 0.0,
+      "con_standing_prev": 10,
+      "driverId": 855,
+      "constructorId": 15,
+      "circuitId": 14
+    },
+    "prediction": {
+      "podium_score": 0.0176,
+      "predicted_podium": 0,
+      "threshold": 0.7241,
+      "filled_in": [
+        "driver historical podium rate (unknown driverId: overall podium rate used)"
+      ]
+    },
+    "shap": {
+      "feature_names": [
+        "grid_filled",
+        "grid_is_zero",
+        "quali_pos",
+        "quali_grid_gap",
+        "has_quali",
+        "driver_podium_rate_5_filled",
+        "driver_points_avg_5_filled",
+        "is_first_race_driver",
+        "constructor_podium_rate_5_filled",
+        "constructor_points_avg_5_filled",
+        "is_first_race_constructor",
+        "drv_pts_prev",
+        "drv_standing_prev",
+        "con_pts_prev",
+        "con_standing_prev",
+        "driver_te",
+        "constructor_te",
+        "circuit_te"
+      ],
+      "feature_values": [
+        20.0,
+        0.0,
+        20.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        19.0,
+        0.0,
+        10.0,
+        0.1353229398663697,
+        0.015942859218729476,
+        0.13423772537520565
+      ],
+      "base_value": 0.0069,
+      "top_positive": [],
+      "top_negative": [
+        {
+          "feature": "quali_pos",
+          "label": "qualifying position",
+          "value": 20.0,
+          "shap": -1.3628
+        },
+        {
+          "feature": "grid_filled",
+          "label": "starting grid position",
+          "value": 20.0,
+          "shap": -1.2767
+        },
+        {
+          "feature": "constructor_te",
+          "label": "constructor historical podium rate",
+          "value": 0.015942859218729476,
+          "shap": -0.3606
+        }
+      ],
+      "global_importance": [
+        {
+          "feature": "quali_pos",
+          "label": "qualifying position",
+          "mean_abs_shap": 0.7979
+        },
+        {
+          "feature": "grid_filled",
+          "label": "starting grid position",
+          "mean_abs_shap": 0.6419
+        },
+        {
+          "feature": "constructor_podium_rate_5_filled",
+          "label": "constructor podium rate (last 5 races)",
+          "mean_abs_shap": 0.2303
+        },
+        {
+          "feature": "constructor_te",
+          "label": "constructor historical podium rate",
+          "mean_abs_shap": 0.1879
+        },
+        {
+          "feature": "driver_podium_rate_5_filled",
+          "label": "driver podium rate (last 5 races)",
+          "mean_abs_shap": 0.1205
+        }
+      ]
+    },
+    "context": {
+      "driver": "Guanyu Zhou",
+      "constructor": "Sauber",
+      "circuit": "Autodromo Nazionale di Monza",
+      "race": "2024 Italian Grand Prix",
+      "podium_score": 0.0176,
+      "predicted_podium": false,
+      "threshold": 0.7241,
+      "filled_in": [
+        "driver historical podium rate (unknown driverId: overall podium rate used)"
+      ],
+      "top_positive": [],
+      "top_negative": [
+        {
+          "feature": "quali_pos",
+          "label": "qualifying position",
+          "value": 20.0,
+          "shap": -1.3628
+        },
+        {
+          "feature": "grid_filled",
+          "label": "starting grid position",
+          "value": 20.0,
+          "shap": -1.2767
+        },
+        {
+          "feature": "constructor_te",
+          "label": "constructor historical podium rate",
+          "value": 0.015942859218729476,
+          "shap": -0.3606
+        }
+      ],
+      "global_importance": [
+        {
+          "feature": "quali_pos",
+          "label": "qualifying position",
+          "mean_abs_shap": 0.7979
+        },
+        {
+          "feature": "grid_filled",
+          "label": "starting grid position",
+          "mean_abs_shap": 0.6419
+        },
+        {
+          "feature": "constructor_podium_rate_5_filled",
+          "label": "constructor podium rate (last 5 races)",
+          "mean_abs_shap": 0.2303
+        },
+        {
+          "feature": "constructor_te",
+          "label": "constructor historical podium rate",
+          "mean_abs_shap": 0.1879
+        },
+        {
+          "feature": "driver_podium_rate_5_filled",
+          "label": "driver podium rate (last 5 races)",
+          "mean_abs_shap": 0.1205
+        }
+      ],
+      "global_importance_source": "global_importance.json",
+      "base_value": 0.0069,
+      "actual_finish": 18,
+      "driver_circuit_history": {
+        "circuit": "Autodromo Nazionale di Monza",
+        "starts": 2,
+        "avg_finish": 12.0,
+        "wins": 0,
+        "podiums": 0,
+        "note": "restricted to races before this event"
+      },
+      "constructor_reliability": {
+        "constructor": "Sauber",
+        "entries": 30,
+        "reliability_pct": 90.0,
+        "scope_note": "Counts races where the car \"Finished\" or was classified \"+N Laps\"; retirements of any cause count against it; DNS/DNQ/withdrawn are excluded. Races before the target date only."
+      }
+    },
+    "prompt": "You are an expert Formula 1 analyst explaining a podium-score model to a fan.\n\nCONTEXT\n-------\nDriver      : Guanyu Zhou\nConstructor : Sauber\nCircuit     : Autodromo Nazionale di Monza\nRace        : 2024 Italian Grand Prix\nModel score : 0.018  (scale 0 to 1; NOTE: this is a model score, not a calibrated\n              probability. The model was trained with class weighting, so scores run\n              higher than the real ~13.5% podium rate)\nPredicted result : NOT ON PODIUM  (threshold 0.7241)\nEstimated features: driver historical podium rate (unknown driverId: overall podium rate used).\nActual race finish: P18.\n\nAccording to the saved global-importance file the model relied most on: qualifying position, starting grid position, constructor podium rate (last 5 races), constructor historical podium rate, driver podium rate (last 5 races). (This describes the model's reliance, not causation.)\n\nFEATURES THAT PUSHED THE SCORE UP (model relied on these toward a podium):\n  (none)\n\nFEATURES THAT PUSHED THE SCORE DOWN (model relied on these away from a podium):\n  * qualifying position (value 20.0, SHAP -1.3628)\n  * starting grid position (value 20.0, SHAP -1.2767)\n  * constructor historical podium rate (value 0.015942859218729476, SHAP -0.3606)\n\nDriver's record at Autodromo Nazionale di Monza (before this race): 2 starts, avg finish 12.0, 0 win(s), 0 podium(s).\nConstructor finish rate (before this race): 90.0% from 30 entries (Counts races where the car \"Finished\" or was classified \"+N Laps\"; retirements of any cause count against it; DNS/DNQ/withdrawn are excluded. Races before the target date only.).\n\nTASK\n----\nWrite 3-4 sentences explaining this prediction to a non-technical Formula 1 fan.\nRules you must follow:\n1. Name the top features and say whether they pushed the score up or down.\n2. Describe magnitude in plain language (\"strongly\", \"slightly\", etc.) based on the\n   SHAP values, but do NOT quote the raw SHAP numbers to the fan.\n3. Do NOT say a feature \"caused\" the podium or miss - the model relied on that\n   feature; it may not reflect what actually happened.\n4. Do NOT say \"probability\" - say \"model score\" or \"model prediction\".\n5. Use only the numbers and facts given in this context. Do not invent lap times,\n   points totals, or other facts.\n6. If features were estimated, say that some inputs were not available and\n   default values were used."
+  },
+  {
+    "case": "pit-lane start",
+    "record": {
+      "grid_filled": 19,
+      "grid_is_zero": 1,
+      "quali_pos": 7,
+      "quali_grid_gap": 12,
+      "has_quali": 1,
+      "driver_podium_rate_5_filled": 0.6,
+      "driver_points_avg_5_filled": 15.8,
+      "is_first_race_driver": 0,
+      "constructor_podium_rate_5_filled": 0.3,
+      "constructor_points_avg_5_filled": 19.2,
+      "is_first_race_constructor": 0,
+      "drv_pts_prev": 164.0,
+      "drv_standing_prev": 6,
+      "con_pts_prev": 292.0,
+      "con_standing_prev": 4,
+      "driverId": 1,
+      "constructorId": 131,
+      "circuitId": 73
+    },
+    "prediction": {
+      "podium_score": 0.5042,
+      "predicted_podium": 0,
+      "threshold": 0.7241,
+      "filled_in": []
+    },
+    "shap": {
+      "feature_names": [
+        "grid_filled",
+        "grid_is_zero",
+        "quali_pos",
+        "quali_grid_gap",
+        "has_quali",
+        "driver_podium_rate_5_filled",
+        "driver_points_avg_5_filled",
+        "is_first_race_driver",
+        "constructor_podium_rate_5_filled",
+        "constructor_points_avg_5_filled",
+        "is_first_race_constructor",
+        "drv_pts_prev",
+        "drv_standing_prev",
+        "con_pts_prev",
+        "con_standing_prev",
+        "driver_te",
+        "constructor_te",
+        "circuit_te"
+      ],
+      "feature_values": [
+        19.0,
+        1.0,
+        7.0,
+        12.0,
+        1.0,
+        0.6,
+        15.8,
+        0.0,
+        0.3,
+        19.2,
+        0.0,
+        164.0,
+        6.0,
+        292.0,
+        4.0,
+        0.5692831807308423,
+        0.469684524829291,
+        0.14418096860124896
+      ],
+      "base_value": 0.0069,
+      "top_positive": [
+        {
+          "feature": "driver_podium_rate_5_filled",
+          "label": "driver podium rate (last 5 races)",
+          "value": 0.6,
+          "shap": 0.3286
+        },
+        {
+          "feature": "constructor_podium_rate_5_filled",
+          "label": "constructor podium rate (last 5 races)",
+          "value": 0.3,
+          "shap": 0.2399
+        },
+        {
+          "feature": "driver_te",
+          "label": "driver historical podium rate",
+          "value": 0.5692831807308423,
+          "shap": 0.2036
+        }
+      ],
+      "top_negative": [
+        {
+          "feature": "grid_filled",
+          "label": "starting grid position",
+          "value": 19.0,
+          "shap": -0.8732
+        },
+        {
+          "feature": "constructor_points_avg_5_filled",
+          "label": "constructor avg points (last 5 races)",
+          "value": 19.2,
+          "shap": -0.0699
+        },
+        {
+          "feature": "drv_standing_prev",
+          "label": "driver championship standing (prev round)",
+          "value": 6.0,
+          "shap": -0.0619
+        }
+      ],
+      "global_importance": [
+        {
+          "feature": "quali_pos",
+          "label": "qualifying position",
+          "mean_abs_shap": 0.7979
+        },
+        {
+          "feature": "grid_filled",
+          "label": "starting grid position",
+          "mean_abs_shap": 0.6419
+        },
+        {
+          "feature": "constructor_podium_rate_5_filled",
+          "label": "constructor podium rate (last 5 races)",
+          "mean_abs_shap": 0.2303
+        },
+        {
+          "feature": "constructor_te",
+          "label": "constructor historical podium rate",
+          "mean_abs_shap": 0.1879
+        },
+        {
+          "feature": "driver_podium_rate_5_filled",
+          "label": "driver podium rate (last 5 races)",
+          "mean_abs_shap": 0.1205
+        }
+      ]
+    },
+    "context": {
+      "driver": "Lewis Hamilton",
+      "constructor": "Mercedes",
+      "circuit": "Baku City Circuit",
+      "race": "2024 Azerbaijan Grand Prix",
+      "podium_score": 0.5042,
+      "predicted_podium": false,
+      "threshold": 0.7241,
+      "filled_in": [],
+      "top_positive": [
+        {
+          "feature": "driver_podium_rate_5_filled",
+          "label": "driver podium rate (last 5 races)",
+          "value": 0.6,
+          "shap": 0.3286
+        },
+        {
+          "feature": "constructor_podium_rate_5_filled",
+          "label": "constructor podium rate (last 5 races)",
+          "value": 0.3,
+          "shap": 0.2399
+        },
+        {
+          "feature": "driver_te",
+          "label": "driver historical podium rate",
+          "value": 0.5692831807308423,
+          "shap": 0.2036
+        }
+      ],
+      "top_negative": [
+        {
+          "feature": "grid_filled",
+          "label": "starting grid position",
+          "value": 19.0,
+          "shap": -0.8732
+        },
+        {
+          "feature": "constructor_points_avg_5_filled",
+          "label": "constructor avg points (last 5 races)",
+          "value": 19.2,
+          "shap": -0.0699
+        },
+        {
+          "feature": "drv_standing_prev",
+          "label": "driver championship standing (prev round)",
+          "value": 6.0,
+          "shap": -0.0619
+        }
+      ],
+      "global_importance": [
+        {
+          "feature": "quali_pos",
+          "label": "qualifying position",
+          "mean_abs_shap": 0.7979
+        },
+        {
+          "feature": "grid_filled",
+          "label": "starting grid position",
+          "mean_abs_shap": 0.6419
+        },
+        {
+          "feature": "constructor_podium_rate_5_filled",
+          "label": "constructor podium rate (last 5 races)",
+          "mean_abs_shap": 0.2303
+        },
+        {
+          "feature": "constructor_te",
+          "label": "constructor historical podium rate",
+          "mean_abs_shap": 0.1879
+        },
+        {
+          "feature": "driver_podium_rate_5_filled",
+          "label": "driver podium rate (last 5 races)",
+          "mean_abs_shap": 0.1205
+        }
+      ],
+      "global_importance_source": "global_importance.json",
+      "base_value": 0.0069,
+      "pit_lane_start": "Pit-lane starts are very rare in the training data (about 0.1% of starts), so this prediction is an extrapolation.",
+      "actual_finish": 9,
+      "driver_circuit_history": {
+        "circuit": "Baku City Circuit",
+        "starts": 7,
+        "avg_finish": 5.43,
+        "wins": 1,
+        "podiums": 2,
+        "note": "restricted to races before this event"
+      },
+      "constructor_reliability": {
+        "constructor": "Mercedes",
+        "entries": 164,
+        "reliability_pct": 89.0,
+        "scope_note": "Counts races where the car \"Finished\" or was classified \"+N Laps\"; retirements of any cause count against it; DNS/DNQ/withdrawn are excluded. Races before the target date only."
+      }
+    },
+    "prompt": "You are an expert Formula 1 analyst explaining a podium-score model to a fan.\n\nCONTEXT\n-------\nDriver      : Lewis Hamilton\nConstructor : Mercedes\nCircuit     : Baku City Circuit\nRace        : 2024 Azerbaijan Grand Prix\nModel score : 0.504  (scale 0 to 1; NOTE: this is a model score, not a calibrated\n              probability. The model was trained with class weighting, so scores run\n              higher than the real ~13.5% podium rate)\nPredicted result : NOT ON PODIUM  (threshold 0.7241)\nNo features were estimated.\nActual race finish: P9.\nPit-lane starts are very rare in the training data (about 0.1% of starts), so this prediction is an extrapolation.\n\nAccording to the saved global-importance file the model relied most on: qualifying position, starting grid position, constructor podium rate (last 5 races), constructor historical podium rate, driver podium rate (last 5 races). (This describes the model's reliance, not causation.)\n\nFEATURES THAT PUSHED THE SCORE UP (model relied on these toward a podium):\n  * driver podium rate (last 5 races) (value 0.6, SHAP +0.3286)\n  * constructor podium rate (last 5 races) (value 0.3, SHAP +0.2399)\n  * driver historical podium rate (value 0.5692831807308423, SHAP +0.2036)\n\nFEATURES THAT PUSHED THE SCORE DOWN (model relied on these away from a podium):\n  * starting grid position (value 19.0, SHAP -0.8732)\n  * constructor avg points (last 5 races) (value 19.2, SHAP -0.0699)\n  * driver championship standing (prev round) (value 6.0, SHAP -0.0619)\n\nDriver's record at Baku City Circuit (before this race): 7 starts, avg finish 5.43, 1 win(s), 2 podium(s).\nConstructor finish rate (before this race): 89.0% from 164 entries (Counts races where the car \"Finished\" or was classified \"+N Laps\"; retirements of any cause count against it; DNS/DNQ/withdrawn are excluded. Races before the target date only.).\n\nTASK\n----\nWrite 3-4 sentences explaining this prediction to a non-technical Formula 1 fan.\nRules you must follow:\n1. Name the top features and say whether they pushed the score up or down.\n2. Describe magnitude in plain language (\"strongly\", \"slightly\", etc.) based on the\n   SHAP values, but do NOT quote the raw SHAP numbers to the fan.\n3. Do NOT say a feature \"caused\" the podium or miss - the model relied on that\n   feature; it may not reflect what actually happened.\n4. Do NOT say \"probability\" - say \"model score\" or \"model prediction\".\n5. Use only the numbers and facts given in this context. Do not invent lap times,\n   points totals, or other facts.\n6. If features were estimated, say that some inputs were not available and\n   default values were used."
+  },
+  {
+    "case": "largest grid penalty (max quali_grid_gap)",
+    "record": {
+      "grid_filled": 18,
+      "grid_is_zero": 0,
+      "quali_pos": 3,
+      "quali_grid_gap": 15,
+      "has_quali": 1,
+      "driver_podium_rate_5_filled": 0.2,
+      "driver_points_avg_5_filled": 8.4,
+      "is_first_race_driver": 0,
+      "constructor_podium_rate_5_filled": 0.3,
+      "constructor_points_avg_5_filled": 19.6,
+      "is_first_race_constructor": 0,
+      "drv_pts_prev": 175.0,
+      "drv_standing_prev": 5,
+      "con_pts_prev": 376.0,
+      "con_standing_prev": 2,
+      "driverId": 832,
+      "constructorId": 6,
+      "circuitId": 14
+    },
+    "prediction": {
+      "podium_score": 0.5025,
+      "predicted_podium": 0,
+      "threshold": 0.7241,
+      "filled_in": []
+    },
+    "shap": {
+      "feature_names": [
+        "grid_filled",
+        "grid_is_zero",
+        "quali_pos",
+        "quali_grid_gap",
+        "has_quali",
+        "driver_podium_rate_5_filled",
+        "driver_points_avg_5_filled",
+        "is_first_race_driver",
+        "constructor_podium_rate_5_filled",
+        "constructor_points_avg_5_filled",
+        "is_first_race_constructor",
+        "drv_pts_prev",
+        "drv_standing_prev",
+        "con_pts_prev",
+        "con_standing_prev",
+        "driver_te",
+        "constructor_te",
+        "circuit_te"
+      ],
+      "feature_values": [
+        18.0,
+        0.0,
+        3.0,
+        15.0,
+        1.0,
+        0.2,
+        8.4,
+        0.0,
+        0.3,
+        19.6,
+        0.0,
+        175.0,
+        5.0,
+        376.0,
+        2.0,
+        0.030380809814158968,
+        0.35707411441483916,
+        0.13423772537520565
+      ],
+      "base_value": 0.0069,
+      "top_positive": [
+        {
+          "feature": "quali_pos",
+          "label": "qualifying position",
+          "value": 3.0,
+          "shap": 0.6638
+        },
+        {
+          "feature": "driver_podium_rate_5_filled",
+          "label": "driver podium rate (last 5 races)",
+          "value": 0.2,
+          "shap": 0.1714
+        },
+        {
+          "feature": "driver_points_avg_5_filled",
+          "label": "driver avg points (last 5 races)",
+          "value": 8.4,
+          "shap": 0.153
+        }
+      ],
+      "top_negative": [
+        {
+          "feature": "grid_filled",
+          "label": "starting grid position",
+          "value": 18.0,
+          "shap": -0.9774
+        },
+        {
+          "feature": "driver_te",
+          "label": "driver historical podium rate",
+          "value": 0.030380809814158968,
+          "shap": -0.3042
+        },
+        {
+          "feature": "constructor_points_avg_5_filled",
+          "label": "constructor avg points (last 5 races)",
+          "value": 19.6,
+          "shap": -0.0643
+        }
+      ],
+      "global_importance": [
+        {
+          "feature": "quali_pos",
+          "label": "qualifying position",
+          "mean_abs_shap": 0.7979
+        },
+        {
+          "feature": "grid_filled",
+          "label": "starting grid position",
+          "mean_abs_shap": 0.6419
+        },
+        {
+          "feature": "constructor_podium_rate_5_filled",
+          "label": "constructor podium rate (last 5 races)",
+          "mean_abs_shap": 0.2303
+        },
+        {
+          "feature": "constructor_te",
+          "label": "constructor historical podium rate",
+          "mean_abs_shap": 0.1879
+        },
+        {
+          "feature": "driver_podium_rate_5_filled",
+          "label": "driver podium rate (last 5 races)",
+          "mean_abs_shap": 0.1205
+        }
+      ]
+    },
+    "context": {
+      "driver": "Carlos Sainz",
+      "constructor": "Ferrari",
+      "circuit": "Autodromo Nazionale di Monza",
+      "race": "2022 Italian Grand Prix",
+      "podium_score": 0.5025,
+      "predicted_podium": false,
+      "threshold": 0.7241,
+      "filled_in": [],
+      "top_positive": [
+        {
+          "feature": "quali_pos",
+          "label": "qualifying position",
+          "value": 3.0,
+          "shap": 0.6638
+        },
+        {
+          "feature": "driver_podium_rate_5_filled",
+          "label": "driver podium rate (last 5 races)",
+          "value": 0.2,
+          "shap": 0.1714
+        },
+        {
+          "feature": "driver_points_avg_5_filled",
+          "label": "driver avg points (last 5 races)",
+          "value": 8.4,
+          "shap": 0.153
+        }
+      ],
+      "top_negative": [
+        {
+          "feature": "grid_filled",
+          "label": "starting grid position",
+          "value": 18.0,
+          "shap": -0.9774
+        },
+        {
+          "feature": "driver_te",
+          "label": "driver historical podium rate",
+          "value": 0.030380809814158968,
+          "shap": -0.3042
+        },
+        {
+          "feature": "constructor_points_avg_5_filled",
+          "label": "constructor avg points (last 5 races)",
+          "value": 19.6,
+          "shap": -0.0643
+        }
+      ],
+      "global_importance": [
+        {
+          "feature": "quali_pos",
+          "label": "qualifying position",
+          "mean_abs_shap": 0.7979
+        },
+        {
+          "feature": "grid_filled",
+          "label": "starting grid position",
+          "mean_abs_shap": 0.6419
+        },
+        {
+          "feature": "constructor_podium_rate_5_filled",
+          "label": "constructor podium rate (last 5 races)",
+          "mean_abs_shap": 0.2303
+        },
+        {
+          "feature": "constructor_te",
+          "label": "constructor historical podium rate",
+          "mean_abs_shap": 0.1879
+        },
+        {
+          "feature": "driver_podium_rate_5_filled",
+          "label": "driver podium rate (last 5 races)",
+          "mean_abs_shap": 0.1205
+        }
+      ],
+      "global_importance_source": "global_importance.json",
+      "base_value": 0.0069,
+      "actual_finish": 4,
+      "driver_circuit_history": {
+        "circuit": "Autodromo Nazionale di Monza",
+        "starts": 7,
+        "avg_finish": 10.86,
+        "wins": 0,
+        "podiums": 1,
+        "note": "restricted to races before this event"
+      },
+      "constructor_reliability": {
+        "constructor": "Ferrari",
+        "entries": 150,
+        "reliability_pct": 86.0,
+        "scope_note": "Counts races where the car \"Finished\" or was classified \"+N Laps\"; retirements of any cause count against it; DNS/DNQ/withdrawn are excluded. Races before the target date only."
+      }
+    },
+    "prompt": "You are an expert Formula 1 analyst explaining a podium-score model to a fan.\n\nCONTEXT\n-------\nDriver      : Carlos Sainz\nConstructor : Ferrari\nCircuit     : Autodromo Nazionale di Monza\nRace        : 2022 Italian Grand Prix\nModel score : 0.502  (scale 0 to 1; NOTE: this is a model score, not a calibrated\n              probability. The model was trained with class weighting, so scores run\n              higher than the real ~13.5% podium rate)\nPredicted result : NOT ON PODIUM  (threshold 0.7241)\nNo features were estimated.\nActual race finish: P4.\n\nAccording to the saved global-importance file the model relied most on: qualifying position, starting grid position, constructor podium rate (last 5 races), constructor historical podium rate, driver podium rate (last 5 races). (This describes the model's reliance, not causation.)\n\nFEATURES THAT PUSHED THE SCORE UP (model relied on these toward a podium):\n  * qualifying position (value 3.0, SHAP +0.6638)\n  * driver podium rate (last 5 races) (value 0.2, SHAP +0.1714)\n  * driver avg points (last 5 races) (value 8.4, SHAP +0.1530)\n\nFEATURES THAT PUSHED THE SCORE DOWN (model relied on these away from a podium):\n  * starting grid position (value 18.0, SHAP -0.9774)\n  * driver historical podium rate (value 0.030380809814158968, SHAP -0.3042)\n  * constructor avg points (last 5 races) (value 19.6, SHAP -0.0643)\n\nDriver's record at Autodromo Nazionale di Monza (before this race): 7 starts, avg finish 10.86, 0 win(s), 1 podium(s).\nConstructor finish rate (before this race): 86.0% from 150 entries (Counts races where the car \"Finished\" or was classified \"+N Laps\"; retirements of any cause count against it; DNS/DNQ/withdrawn are excluded. Races before the target date only.).\n\nTASK\n----\nWrite 3-4 sentences explaining this prediction to a non-technical Formula 1 fan.\nRules you must follow:\n1. Name the top features and say whether they pushed the score up or down.\n2. Describe magnitude in plain language (\"strongly\", \"slightly\", etc.) based on the\n   SHAP values, but do NOT quote the raw SHAP numbers to the fan.\n3. Do NOT say a feature \"caused\" the podium or miss - the model relied on that\n   feature; it may not reflect what actually happened.\n4. Do NOT say \"probability\" - say \"model score\" or \"model prediction\".\n5. Use only the numbers and facts given in this context. Do not invent lap times,\n   points totals, or other facts.\n6. If features were estimated, say that some inputs were not available and\n   default values were used."
+  },
+  {
+    "case": "midfield true negative",
+    "record": {
+      "grid_filled": 9,
+      "grid_is_zero": 0,
+      "quali_pos": 4,
+      "quali_grid_gap": 5,
+      "has_quali": 1,
+      "driver_podium_rate_5_filled": 0.6,
+      "driver_points_avg_5_filled": 16.0,
+      "is_first_race_driver": 0,
+      "constructor_podium_rate_5_filled": 0.7,
+      "constructor_points_avg_5_filled": 37.6,
+      "is_first_race_constructor": 0,
+      "drv_pts_prev": 253.0,
+      "drv_standing_prev": 2,
+      "con_pts_prev": 619.0,
+      "con_standing_prev": 1,
+      "driverId": 815,
+      "constructorId": 9,
+      "circuitId": 69
+    },
+    "prediction": {
+      "podium_score": 0.7128,
+      "predicted_podium": 0,
+      "threshold": 0.7241,
+      "filled_in": []
+    },
+    "shap": {
+      "feature_names": [
+        "grid_filled",
+        "grid_is_zero",
+        "quali_pos",
+        "quali_grid_gap",
+        "has_quali",
+        "driver_podium_rate_5_filled",
+        "driver_points_avg_5_filled",
+        "is_first_race_driver",
+        "constructor_podium_rate_5_filled",
+        "constructor_points_avg_5_filled",
+        "is_first_race_constructor",
+        "drv_pts_prev",
+        "drv_standing_prev",
+        "con_pts_prev",
+        "con_standing_prev",
+        "driver_te",
+        "constructor_te",
+        "circuit_te"
+      ],
+      "feature_values": [
+        9.0,
+        0.0,
+        4.0,
+        5.0,
+        1.0,
+        0.6,
+        16.0,
+        0.0,
+        0.7,
+        37.6,
+        0.0,
+        253.0,
+        2.0,
+        619.0,
+        1.0,
+        0.05462478978228262,
+        0.29321979422296673,
+        0.14358311181358813
+      ],
+      "base_value": 0.0069,
+      "top_positive": [
+        {
+          "feature": "quali_pos",
+          "label": "qualifying position",
+          "value": 4.0,
+          "shap": 0.5552
+        },
+        {
+          "feature": "driver_podium_rate_5_filled",
+          "label": "driver podium rate (last 5 races)",
+          "value": 0.6,
+          "shap": 0.3021
+        },
+        {
+          "feature": "constructor_podium_rate_5_filled",
+          "label": "constructor podium rate (last 5 races)",
+          "value": 0.7,
+          "shap": 0.2791
+        }
+      ],
+      "top_negative": [
+        {
+          "feature": "grid_filled",
+          "label": "starting grid position",
+          "value": 9.0,
+          "shap": -0.3228
+        },
+        {
+          "feature": "driver_te",
+          "label": "driver historical podium rate",
+          "value": 0.05462478978228262,
+          "shap": -0.2056
+        },
+        {
+          "feature": "quali_grid_gap",
+          "label": "qualifying-to-grid gap",
+          "value": 5.0,
+          "shap": -0.0942
+        }
+      ],
+      "global_importance": [
+        {
+          "feature": "quali_pos",
+          "label": "qualifying position",
+          "mean_abs_shap": 0.7979
+        },
+        {
+          "feature": "grid_filled",
+          "label": "starting grid position",
+          "mean_abs_shap": 0.6419
+        },
+        {
+          "feature": "constructor_podium_rate_5_filled",
+          "label": "constructor podium rate (last 5 races)",
+          "mean_abs_shap": 0.2303
+        },
+        {
+          "feature": "constructor_te",
+          "label": "constructor historical podium rate",
+          "mean_abs_shap": 0.1879
+        },
+        {
+          "feature": "driver_podium_rate_5_filled",
+          "label": "driver podium rate (last 5 races)",
+          "mean_abs_shap": 0.1205
+        }
+      ]
+    },
+    "context": {
+      "driver": "Sergio Pérez",
+      "constructor": "Red Bull",
+      "circuit": "Circuit of the Americas",
+      "race": "2022 United States Grand Prix",
+      "podium_score": 0.7128,
+      "predicted_podium": false,
+      "threshold": 0.7241,
+      "filled_in": [],
+      "top_positive": [
+        {
+          "feature": "quali_pos",
+          "label": "qualifying position",
+          "value": 4.0,
+          "shap": 0.5552
+        },
+        {
+          "feature": "driver_podium_rate_5_filled",
+          "label": "driver podium rate (last 5 races)",
+          "value": 0.6,
+          "shap": 0.3021
+        },
+        {
+          "feature": "constructor_podium_rate_5_filled",
+          "label": "constructor podium rate (last 5 races)",
+          "value": 0.7,
+          "shap": 0.2791
+        }
+      ],
+      "top_negative": [
+        {
+          "feature": "grid_filled",
+          "label": "starting grid position",
+          "value": 9.0,
+          "shap": -0.3228
+        },
+        {
+          "feature": "driver_te",
+          "label": "driver historical podium rate",
+          "value": 0.05462478978228262,
+          "shap": -0.2056
+        },
+        {
+          "feature": "quali_grid_gap",
+          "label": "qualifying-to-grid gap",
+          "value": 5.0,
+          "shap": -0.0942
+        }
+      ],
+      "global_importance": [
+        {
+          "feature": "quali_pos",
+          "label": "qualifying position",
+          "mean_abs_shap": 0.7979
+        },
+        {
+          "feature": "grid_filled",
+          "label": "starting grid position",
+          "mean_abs_shap": 0.6419
+        },
+        {
+          "feature": "constructor_podium_rate_5_filled",
+          "label": "constructor podium rate (last 5 races)",
+          "mean_abs_shap": 0.2303
+        },
+        {
+          "feature": "constructor_te",
+          "label": "constructor historical podium rate",
+          "mean_abs_shap": 0.1879
+        },
+        {
+          "feature": "driver_podium_rate_5_filled",
+          "label": "driver podium rate (last 5 races)",
+          "mean_abs_shap": 0.1205
+        }
+      ],
+      "global_importance_source": "global_importance.json",
+      "base_value": 0.0069,
+      "actual_finish": 4,
+      "driver_circuit_history": {
+        "circuit": "Circuit of the Americas",
+        "starts": 9,
+        "avg_finish": 8.56,
+        "wins": 0,
+        "podiums": 1,
+        "note": "restricted to races before this event"
+      },
+      "constructor_reliability": {
+        "constructor": "Red Bull",
+        "entries": 156,
+        "reliability_pct": 85.9,
+        "scope_note": "Counts races where the car \"Finished\" or was classified \"+N Laps\"; retirements of any cause count against it; DNS/DNQ/withdrawn are excluded. Races before the target date only."
+      }
+    },
+    "prompt": "You are an expert Formula 1 analyst explaining a podium-score model to a fan.\n\nCONTEXT\n-------\nDriver      : Sergio Pérez\nConstructor : Red Bull\nCircuit     : Circuit of the Americas\nRace        : 2022 United States Grand Prix\nModel score : 0.713  (scale 0 to 1; NOTE: this is a model score, not a calibrated\n              probability. The model was trained with class weighting, so scores run\n              higher than the real ~13.5% podium rate)\nPredicted result : NOT ON PODIUM  (threshold 0.7241)\nNo features were estimated.\nActual race finish: P4.\n\nAccording to the saved global-importance file the model relied most on: qualifying position, starting grid position, constructor podium rate (last 5 races), constructor historical podium rate, driver podium rate (last 5 races). (This describes the model's reliance, not causation.)\n\nFEATURES THAT PUSHED THE SCORE UP (model relied on these toward a podium):\n  * qualifying position (value 4.0, SHAP +0.5552)\n  * driver podium rate (last 5 races) (value 0.6, SHAP +0.3021)\n  * constructor podium rate (last 5 races) (value 0.7, SHAP +0.2791)\n\nFEATURES THAT PUSHED THE SCORE DOWN (model relied on these away from a podium):\n  * starting grid position (value 9.0, SHAP -0.3228)\n  * driver historical podium rate (value 0.05462478978228262, SHAP -0.2056)\n  * qualifying-to-grid gap (value 5.0, SHAP -0.0942)\n\nDriver's record at Circuit of the Americas (before this race): 9 starts, avg finish 8.56, 0 win(s), 1 podium(s).\nConstructor finish rate (before this race): 85.9% from 156 entries (Counts races where the car \"Finished\" or was classified \"+N Laps\"; retirements of any cause count against it; DNS/DNQ/withdrawn are excluded. Races before the target date only.).\n\nTASK\n----\nWrite 3-4 sentences explaining this prediction to a non-technical Formula 1 fan.\nRules you must follow:\n1. Name the top features and say whether they pushed the score up or down.\n2. Describe magnitude in plain language (\"strongly\", \"slightly\", etc.) based on the\n   SHAP values, but do NOT quote the raw SHAP numbers to the fan.\n3. Do NOT say a feature \"caused\" the podium or miss - the model relied on that\n   feature; it may not reflect what actually happened.\n4. Do NOT say \"probability\" - say \"model score\" or \"model prediction\".\n5. Use only the numbers and facts given in this context. Do not invent lap times,\n   points totals, or other facts.\n6. If features were estimated, say that some inputs were not available and\n   default values were used."
+  }
+]

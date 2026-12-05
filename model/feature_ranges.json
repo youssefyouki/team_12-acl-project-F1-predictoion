@@ -1,0 +1,115 @@
+{
+  "headroom": 0.1,
+  "rows": 24577,
+  "years": [
+    1950,
+    2024
+  ],
+  "features": {
+    "grid_filled": {
+      "observed_min": 1.0,
+      "observed_max": 34.0,
+      "min": 1,
+      "max": 38,
+      "type": "int"
+    },
+    "grid_is_zero": {
+      "observed_min": 0.0,
+      "observed_max": 1.0,
+      "min": 0,
+      "max": 1,
+      "type": "int"
+    },
+    "quali_pos": {
+      "observed_min": 1.0,
+      "observed_max": 34.0,
+      "min": 1,
+      "max": 38,
+      "type": "int"
+    },
+    "quali_grid_gap": {
+      "observed_min": -9.0,
+      "observed_max": 23.0,
+      "min": -10,
+      "max": 26,
+      "type": "int"
+    },
+    "has_quali": {
+      "observed_min": 0.0,
+      "observed_max": 1.0,
+      "min": 0,
+      "max": 1,
+      "type": "int"
+    },
+    "driver_podium_rate_5_filled": {
+      "observed_min": 0.0,
+      "observed_max": 1.0,
+      "min": 0.0,
+      "max": 1.0,
+      "type": "float"
+    },
+    "driver_points_avg_5_filled": {
+      "observed_min": 0.0,
+      "observed_max": 28.6,
+      "min": 0.0,
+      "max": 32.0,
+      "type": "float"
+    },
+    "is_first_race_driver": {
+      "observed_min": 0.0,
+      "observed_max": 1.0,
+      "min": 0,
+      "max": 1,
+      "type": "int"
+    },
+    "constructor_podium_rate_5_filled": {
+      "observed_min": 0.0,
+      "observed_max": 1.0,
+      "min": 0.0,
+      "max": 1.0,
+      "type": "float"
+    },
+    "constructor_points_avg_5_filled": {
+      "observed_min": 0.0,
+      "observed_max": 44.4,
+      "min": 0.0,
+      "max": 49.0,
+      "type": "float"
+    },
+    "is_first_race_constructor": {
+      "observed_min": 0.0,
+      "observed_max": 1.0,
+      "min": 0,
+      "max": 1,
+      "type": "int"
+    },
+    "drv_pts_prev": {
+      "observed_min": 0.0,
+      "observed_max": 549.0,
+      "min": 0.0,
+      "max": 604.0,
+      "type": "float"
+    },
+    "drv_standing_prev": {
+      "observed_min": 0.0,
+      "observed_max": 102.0,
+      "min": 0,
+      "max": 113,
+      "type": "int"
+    },
+    "con_pts_prev": {
+      "observed_min": 0.0,
+      "observed_max": 822.0,
+      "min": 0.0,
+      "max": 905.0,
+      "type": "float"
+    },
+    "con_standing_prev": {
+      "observed_min": 0.0,
+      "observed_max": 20.0,
+      "min": 0,
+      "max": 22,
+      "type": "int"
+    }
+  }
+}

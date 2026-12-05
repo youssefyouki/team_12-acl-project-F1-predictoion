@@ -1,0 +1,24 @@
+# Prediction (Member 2)
+xgboost>=2.0
+shap>=0.44
+matplotlib>=3.7
+numpy>=1.24
+pandas>=2.0
+joblib>=1.3
+scikit-learn>=1.3
+
+# Knowledge graph
+neo4j>=5.14
+
+# App
+streamlit>=1.35
+
+# NLU (Member 1): the embedding intent classifier
+sentence-transformers>=2.2
+rapidfuzz>=3.0
+
+# Tests and data download
+pytest>=7.0
+kagglehub>=0.3
+
+groq
