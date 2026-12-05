@@ -8,3 +8,5 @@ venv/
 data/lap_times.csv
 error_analysis_report.csv
 intent_failures.csv
+
+.history/

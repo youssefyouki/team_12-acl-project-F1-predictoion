@@ -1,0 +1,449 @@
+[
+  {
+    "case": "true positive (predicted and finished on podium)",
+    "model": "openai/gpt-oss-20b",
+    "answer": "The model gave a high score of **0.94**, so it predicted Verstappen would finish on the podium.  \nThe biggest positive clues were **his starting grid spot (he started 1st)** and **his qualifying spot (also 1st)** – both pushed the score up strongly.  \nA moderate boost came from **Red Bull’s podium rate in the last five races (about 40 %)**.  \nA small negative factor was a **qualifying‑data flag**, which nudged the score down only slightly.  \nWith that overall confidence, the model called a podium, and Verstappen indeed finished **P1**.",
+    "latency": 3.27,
+    "input_tokens": 666,
+    "output_tokens": 504,
+    "checks": {
+      "top_named": 0.0,
+      "other_features": [],
+      "causal": false,
+      "says_probability": false,
+      "raw_shap": false,
+      "sentences": 5,
+      "extra_numbers": [
+        0.94,
+        40.0
+      ]
+    }
+  },
+  {
+    "case": "true positive (predicted and finished on podium)",
+    "model": "qwen/qwen3.8-27b",
+    "answer": "The model strongly pushed its score toward a podium prediction by heavily relying on Max Verstappen's pole position, which translated to a starting grid position of first. This dominant qualifying performance was further supported by the recent strong podium rates for both Verstappen and Red Bull over their last five races. In contrast, the model only slightly lowered the score due to a specific flag in the qualifying data. Overall, the high starting order was the primary factor behind the high model score, though it is important to remember that these features indicate the model's reliance rather than the causal reason for the race outcome.",
+    "latency": 2.23,
+    "input_tokens": 647,
+    "output_tokens": 118,
+    "checks": {
+      "top_named": 0.25,
+      "other_features": [],
+      "causal": true,
+      "says_probability": false,
+      "raw_shap": false,
+      "sentences": 4,
+      "extra_numbers": []
+    }
+  },
+  {
+    "case": "true positive (predicted and finished on podium)",
+    "model": "allam-2-7b",
+    "answer": "To predict Max Verstappen's podium finish at the 2023 São Paulo Grand Prix, the model took into account important factors. Max's starting grid position played a significant role, boosting the score by a strong push. His qualifying position also gave a slight positive impact on the score. Additionally, the Red Bull constructor historical podium rate had a moderately positive influence on the prediction. Although some features were not available, we used default values for these inputs in our analysis, meaning our conclusions are based on these featured records. \n\nConsidering the values provided, the performance data showcased a strong track record at Autódromo José Carlos Pace, strong qualifying, and a high constructor's success. These factors pushed the model's score towards a high podium prediction for Max Verstappen. As a result, the model relied on factors known to contribute to success on this circuit, which are aligned with Max Verstappen's history and Red Bull track records. Overall, these contributing variables led the model to predict a podium finish for Max Verstappen.",
+    "latency": 1.58,
+    "input_tokens": 757,
+    "output_tokens": 237,
+    "checks": {
+      "top_named": 0.5,
+      "other_features": [],
+      "causal": false,
+      "says_probability": false,
+      "raw_shap": false,
+      "sentences": 9,
+      "extra_numbers": []
+    }
+  },
+  {
+    "case": "true positive, different team (not Red Bull)",
+    "model": "openai/gpt-oss-20b",
+    "answer": "The model gave Leclerc a high score of 0.929, well above the 0.724 threshold, so it predicted a podium finish at the 2022 Miami Grand Prix. It pushed the score up strongly because Leclerc started from pole (grid position 1) and had a perfect qualifying result; the model also liked that Ferrari had been on the podium in 60 % of its last five races. The score was nudged down only slightly by a flag in the qualifying data and by the circuit’s overall low historic podium rate, which had a very small negative effect. Because we didn’t have any past Miami starts for Leclerc, the model used default circuit statistics instead of real race‑specific data.",
+    "latency": 2.25,
+    "input_tokens": 682,
+    "output_tokens": 322,
+    "checks": {
+      "top_named": 0.0,
+      "other_features": [],
+      "causal": false,
+      "says_probability": false,
+      "raw_shap": false,
+      "sentences": 4,
+      "extra_numbers": [
+        0.724,
+        60.0
+      ]
+    }
+  },
+  {
+    "case": "true positive, different team (not Red Bull)",
+    "model": "qwen/qwen3.8-27b",
+    "answer": "The model strongly leaned on Leclerc’s pole position and first starting grid spot to boost his prediction, while Ferrari’s strong recent constructor podium rate added further support to the score. Two minor factors, specifically a qualifying data flag and the circuit’s low overall historical podium rate, worked against the prediction but had very little impact. Since this was a new circuit for the car, the model had to rely on general historical averages because specific Miami data wasn’t available for Leclerc’s early career there. Although these inputs are strongly associated with good results, the model is based on statistical patterns rather than causation, so these features merely indicated a higher score rather than guaranteeing the actual race outcome.",
+    "latency": 2.17,
+    "input_tokens": 678,
+    "output_tokens": 140,
+    "checks": {
+      "top_named": 0.4,
+      "other_features": [],
+      "causal": false,
+      "says_probability": false,
+      "raw_shap": false,
+      "sentences": 4,
+      "extra_numbers": []
+    }
+  },
+  {
+    "case": "true positive, different team (not Red Bull)",
+    "model": "allam-2-7b",
+    "answer": "The Formula 1 expert model made a prediction for Charles Leclerc's potential race performance at the Miami International Autodrome for the 2022 Miami Grand Prix. The model relied on some key factors to generate its score of 0.929, which indicates a strong likelihood of Leclerc securing a podium finish.\n\nFirstly, starting grid position had a positive impact on Charles Leclerc's score, indicating a significant advantage in finishing near the top. Secondly, the model gave high importance to his constructor's historical podium finish rate, which suggests the Ferrari team's past success in delivering finishes near the podium has boosted Leclerc's score. Lastly, having a slightly high passing ability (as determined by the constructor podium rate) positively influenced his score as well, meaning Leclerc benefited from Ferrari's strong history of podium finishes in recent races.\n\nSadly, not having earlier results at Miami didn't give the model enough data, causing some uncertainties on the local circuit statistics and a weaker final prediction for Leclerc's chances on this new track. In short, starting well from a high grid position, having a historically successful constructor, and displaying good passing ability helped Leclerc's score, making it likely he would finish in the top 3 at Miami.",
+    "latency": 1.64,
+    "input_tokens": 779,
+    "output_tokens": 288,
+    "checks": {
+      "top_named": 0.4,
+      "other_features": [],
+      "causal": false,
+      "says_probability": false,
+      "raw_shap": false,
+      "sentences": 7,
+      "extra_numbers": []
+    }
+  },
+  {
+    "case": "false positive (predicted podium, did not finish top 3)",
+    "model": "openai/gpt-oss-20b",
+    "answer": "The model gave Max Verstappen a high score of 0.942, so it predicted a podium for the 2024 Austrian Grand Prix.  \nIt leaned heavily on three “positive” clues: starting from pole (strong boost), qualifying on pole (another strong boost), and the fact that Red Bull has finished on the podium in 40 % of its last five races (moderate boost). A small negative influence came from a flag indicating that the driver had qualifying data available (slightly lowered the score).  \nBecause the model’s score crossed the 0.7241 threshold, it called a podium, but the real result was a fifth‑place finish, so the prediction did not match what actually happened.",
+    "latency": 2.27,
+    "input_tokens": 714,
+    "output_tokens": 284,
+    "checks": {
+      "top_named": 0.0,
+      "other_features": [],
+      "causal": false,
+      "says_probability": false,
+      "raw_shap": false,
+      "sentences": 4,
+      "extra_numbers": [
+        40.0
+      ]
+    }
+  },
+  {
+    "case": "false positive (predicted podium, did not finish top 3)",
+    "model": "qwen/qwen3.8-27b",
+    "answer": "The model assigned a high score to Max Verstappen, primarily because starting on the front row strongly pushed the prediction toward a podium finish. This was further reinforced by his pole position in qualifying and the strong recent podium rate for Red Bull over their last five races. In contrast, the model barely adjusted the score downward based on a specific qualifying data flag. Although the model predicted a podium based on these favorable starting conditions, Verstappen actually finished P5, showing that the model's reliance on grid position did not align with the race outcome.",
+    "latency": 2.54,
+    "input_tokens": 698,
+    "output_tokens": 108,
+    "checks": {
+      "top_named": 0.25,
+      "other_features": [],
+      "causal": false,
+      "says_probability": false,
+      "raw_shap": false,
+      "sentences": 4,
+      "extra_numbers": []
+    }
+  },
+  {
+    "case": "false positive (predicted podium, did not finish top 3)",
+    "model": "allam-2-7b",
+    "answer": "In the 2024 Austrian Grand Prix, the best-performing features pushing the model's score towards a podium result were Max Verstappen's strong starting position (with a value of 1), his competitive constructor (Red Bull) with a significant podium rate (last 5 races), and his relatively high qualifying score (avoiding severe penalties). However, the model considered default values for some qualifying data inputs which may not reflect the actual performance.\n\nAlthough the model predicted a chance for a podium finish, the result at the finish line saw Max Verstappen securing fifth place. This prediction not aligning with the actual outcome illustrates the inherent uncertainties, despite the model being based on Max's competitive performances, the constructor's track-record, and valuable starting position.",
+    "latency": 2.63,
+    "input_tokens": 803,
+    "output_tokens": 171,
+    "checks": {
+      "top_named": 0.0,
+      "other_features": [],
+      "causal": false,
+      "says_probability": false,
+      "raw_shap": false,
+      "sentences": 4,
+      "extra_numbers": []
+    }
+  },
+  {
+    "case": "false negative (podium the model missed)",
+    "model": "openai/gpt-oss-20b",
+    "answer": "The model gave Lewis Hamilton a score of 0.717, just below the 0.724 threshold, so it predicted he would not finish on the podium, even though he actually finished third. A key driver of the high score was his 5th‑place qualifying, which strongly pushed the prediction up, along with Mercedes’ strong recent form (a 30 % podium rate over the last five races) and Hamilton’s own long‑term podium record (over 56 % of his starts), both giving a noticeable positive boost. On the other hand, his starting grid spot of 5th and his sixth place in the championship added a modest downward pull, while a minor flag from qualifying data slightly nudged the score down. Because the model had no missing inputs to estimate, the final score stayed below the cutoff, leading to the mismatch between prediction and actual podium finish.",
+    "latency": 2.73,
+    "input_tokens": 764,
+    "output_tokens": 853,
+    "checks": {
+      "top_named": 0.0,
+      "other_features": [],
+      "causal": false,
+      "says_probability": false,
+      "raw_shap": false,
+      "sentences": 4,
+      "extra_numbers": [
+        0.724,
+        30.0,
+        56.0
+      ]
+    }
+  },
+  {
+    "case": "false negative (podium the model missed)",
+    "model": "qwen/qwen3.8-27b",
+    "answer": "The model prediction was that Lewis Hamilton would not make the podium, a call just slightly below the cutoff threshold. This score was strongly pushed up by his strong qualifying position and Mercedes' recent podium rate, though these positive signals were slightly offset by his championship standing leading into the race. Despite the model relying heavily on these factors to score high, it ultimately fell short of predicting a top-three finish. In reality, Hamilton did secure P3, meaning the model’s prediction did not match the actual race result.",
+    "latency": 2.25,
+    "input_tokens": 765,
+    "output_tokens": 102,
+    "checks": {
+      "top_named": 0.16666666666666666,
+      "other_features": [],
+      "causal": false,
+      "says_probability": false,
+      "raw_shap": false,
+      "sentences": 4,
+      "extra_numbers": []
+    }
+  },
+  {
+    "case": "false negative (podium the model missed)",
+    "model": "allam-2-7b",
+    "answer": "In the 2022 British Grand Prix, Lewis Hamilton and Mercedes secured a strong podium finish with a model score of 0.717. The important factors contributing to the predicted result include Lewis Hamilton's strong start from 5th position, the performance history of Mercedes showing 100% podium finishes in their last 3 rounds, and Lewis Hamilton having an impressive track record at Silverstone Circuit with an average finish of 3.06 in 16 attempts.\n\nWhile significant features pushed the model prediction, some features were unknown or absent, using default values instead. The top features contributing positively involved Lewis Hamilton's strong starting position, a healthy podium rate for the Mercedes constructor in the last few races, and Hamilton's top performances at Silverstone. The model relied on these factors, showing that Formula 1 involves various driving skills, car performance, and circuit-specific metrics coming into play during such predictions. In this case, the model didn't quite align with the actual podium result, revealing an error between the predicted and final score.",
+    "latency": 2.03,
+    "input_tokens": 869,
+    "output_tokens": 227,
+    "checks": {
+      "top_named": 0.0,
+      "other_features": [],
+      "causal": false,
+      "says_probability": false,
+      "raw_shap": false,
+      "sentences": 6,
+      "extra_numbers": [
+        100.0
+      ]
+    }
+  },
+  {
+    "case": "true negative (back of the grid)",
+    "model": "openai/gpt-oss-20b",
+    "answer": "The model gave Guanyu Zhou a very low score of 0.018, far below the 0.7241 threshold, so it predicted he would not finish on the podium.  \nThe main factors that pulled the score down were his 20th‑place qualifying, his 20th‑place starting grid, and the very low constructor historical podium rate of 0.016, all of which strongly discouraged a podium finish in the model’s view.  \nNo features pushed the score upward; the model relied only on the negative factors above.  \nBecause Zhou’s personal podium data at Monza were unavailable, the model used a default overall value for his driver podium rate.",
+    "latency": 2.21,
+    "input_tokens": 667,
+    "output_tokens": 293,
+    "checks": {
+      "top_named": 0.3333333333333333,
+      "other_features": [],
+      "causal": false,
+      "says_probability": false,
+      "raw_shap": false,
+      "sentences": 4,
+      "extra_numbers": [
+        0.016
+      ]
+    }
+  },
+  {
+    "case": "true negative (back of the grid)",
+    "model": "qwen/qwen3.8-27b",
+    "answer": "The model strongly downplayed Zhou’s chances for a podium at Monza, primarily relying on his very low qualifying position and starting grid position, both of which pushed the score significantly down. Additionally, the model cited Sauber’s historically low podium rate as a major factor pulling the prediction away from a top-three finish. While no features pushed the score up, it’s worth noting that the model used default values for Zhou’s specific historical stats, meaning some inputs were not available to guide the analysis. Ultimately, the predicted result was that he would not be on the podium, which aligned with his actual P18 finish.",
+    "latency": 2.21,
+    "input_tokens": 658,
+    "output_tokens": 124,
+    "checks": {
+      "top_named": 0.6666666666666666,
+      "other_features": [],
+      "causal": false,
+      "says_probability": false,
+      "raw_shap": false,
+      "sentences": 4,
+      "extra_numbers": []
+    }
+  },
+  {
+    "case": "true negative (back of the grid)",
+    "model": "allam-2-7b",
+    "answer": "In the 2024 Italian Grand Prix, our podium score model estimated Guanyu Zhou's performance with a score of 0.018 using various factors like starting position, constructor and driver history, and past performance metrics. Based on the provided SHAP values, Guanyu's starting position number 20 had a slightly negative impact on the model prediction, worsening the score by about 0.277. Also, the historical starting position of the constructor had a slightly negative influence on the score by around 0.004. These two factors led our model to predict that Guanyu Zhou likely wouldn't achieve a podium placing since the start and constructor's performance factors affected the prediction negatively. \n\nThe model's results pointed out that driver's previous race performance at Monza playfully influenced the prediction with a relatively lower score of 0.202, indicating the key circuit characteristics and the driver's past experiences are essential at this specific track. Thus, the absence of this information and limited past stats probably affected the final score negatively.\n\nRemember, this is an analysis of predicted performance using data available in April, 2024, and the race outcomes depend on several factors beyond these inputs such as driving skills, strategy, and on-track events. So, we expect the model's prediction to have some margin of error, as it can't cover all aspects involved in the race.",
+    "latency": 2.12,
+    "input_tokens": 772,
+    "output_tokens": 311,
+    "checks": {
+      "top_named": 0.0,
+      "other_features": [],
+      "causal": false,
+      "says_probability": false,
+      "raw_shap": false,
+      "sentences": 8,
+      "extra_numbers": [
+        0.277,
+        0.004,
+        0.202
+      ]
+    }
+  },
+  {
+    "case": "pit-lane start",
+    "model": "openai/gpt-oss-20b",
+    "answer": "The model gave Lewis Hamilton a score of **0.504**, below the 0.724 cut‑off, so it predicted he would **not** finish on the podium.  \nHis **starting grid position (19th)** pushed the score **strongly** down, while his **driver podium rate over the last five races** and the **Mercedes‑team podium rate over the last five races** gave a **strong** positive boost.  \nA smaller positive lift came from his **overall career podium rate**, and a mild negative pull came from the team’s average points in the last five races and his 6th place in the championship before this race.  \nBecause pit‑lane starts are extremely rare in the data, the model had to extrapolate from very few examples, so the prediction carries some uncertainty.",
+    "latency": 3.36,
+    "input_tokens": 753,
+    "output_tokens": 634,
+    "checks": {
+      "top_named": 0.3333333333333333,
+      "other_features": [],
+      "causal": false,
+      "says_probability": false,
+      "raw_shap": false,
+      "sentences": 4,
+      "extra_numbers": [
+        0.724
+      ]
+    }
+  },
+  {
+    "case": "pit-lane start",
+    "model": "qwen/qwen3.8-27b",
+    "answer": "The model predicted that Lewis Hamilton would not finish on the podium at the Baku City Circuit, primarily because his starting grid position of 19th heavily pushed the score down. While this negative impact was substantial, the model score was lifted moderately by Hamilton’s strong recent driving form and Mercedes’ consistent performance in their last five races. The final prediction came in at 0.504, which fell below the necessary threshold for a podium forecast. In reality, Hamilton finished in ninth place, aligning with the model’s assessment that starting so far back made a top-three finish unlikely.",
+    "latency": 2.51,
+    "input_tokens": 755,
+    "output_tokens": 120,
+    "checks": {
+      "top_named": 0.16666666666666666,
+      "other_features": [],
+      "causal": false,
+      "says_probability": false,
+      "raw_shap": false,
+      "sentences": 4,
+      "extra_numbers": []
+    }
+  },
+  {
+    "case": "pit-lane start",
+    "model": "allam-2-7b",
+    "answer": "To simplify it for you, dear Formula 1 enthusiast, our job is to analyze the performance factors affecting Lewis Hamilton's chances at the Azerbaijan Grand Prix in 2024. In the model's perspective, Lewis's strong history at Baku City Circuit contributed positively - with his impressive 7 starts, he had an average finish of 5.43 and a win and a podium before this race. Thanks to Mercedes' excellent constructor performance, the model predicted a higher score for the team's performance and history on the Baku track, adding positives to Lewis's chances as well. At lap 95, Lewis's race position was 15, and unfortunately, his starting position (19) had a slight negative score impact, bringing down the overall model score. In short, Lewis showed excellent performance while representing his competitive team, but unfortunately, his starting position and lack of default input on driver practice performance negatively affected the model's prediction.",
+    "latency": 3.98,
+    "input_tokens": 859,
+    "output_tokens": 206,
+    "checks": {
+      "top_named": 0.0,
+      "other_features": [],
+      "causal": true,
+      "says_probability": false,
+      "raw_shap": false,
+      "sentences": 5,
+      "extra_numbers": [
+        95.0,
+        15.0
+      ]
+    }
+  },
+  {
+    "case": "largest grid penalty (max quali_grid_gap)",
+    "model": "openai/gpt-oss-20b",
+    "answer": "The model gave Carlos Sainz a score of 0.502, which falls below the 0.7241 threshold, so it predicted he would not finish on the podium.  \nKey factors that pulled the score **up** were his 3rd‑place qualifying (a strong boost), a modest 20 % podium rate over the last five races, and an average of 8.4 points per race in that same span.  \nFactors that pulled the score **down** were his 18th starting grid position (a strong negative influence), a very low 3 % historical podium rate for the driver, and the team’s recent five‑race average of 19.6 points (a small negative influence).  \nAll the information used was available, so no default values had to be assumed.",
+    "latency": 2.83,
+    "input_tokens": 729,
+    "output_tokens": 381,
+    "checks": {
+      "top_named": 0.16666666666666666,
+      "other_features": [],
+      "causal": false,
+      "says_probability": false,
+      "raw_shap": false,
+      "sentences": 4,
+      "extra_numbers": [
+        20.0
+      ]
+    }
+  },
+  {
+    "case": "largest grid penalty (max quali_grid_gap)",
+    "model": "qwen/qwen3.8-27b",
+    "answer": "The model strongly used Carlos Sainz’s third-place qualifying position to push his score toward a podium, while his recent driver performance provided a smaller supportive boost. However, starting from 18th on the grid was the biggest factor dragging the score down, significantly outweighing the positive signals. The model also relied on the fact that Sainz has a very low historical podium rate, which further reduced his chances. Ultimately, these combined factors kept the model score below the threshold, predicting he would not finish in the top three.",
+    "latency": 3.36,
+    "input_tokens": 728,
+    "output_tokens": 108,
+    "checks": {
+      "top_named": 0.16666666666666666,
+      "other_features": [],
+      "causal": false,
+      "says_probability": false,
+      "raw_shap": false,
+      "sentences": 4,
+      "extra_numbers": []
+    }
+  },
+  {
+    "case": "largest grid penalty (max quali_grid_gap)",
+    "model": "allam-2-7b",
+    "answer": "In the 2022 Italian Grand Prix at a track called Monza, Carlos Sainz took part on the podium, finishing in 4th place. The model analyzed multiple factors to predict this result. The top influencing factors were:\n\n1. Carlos Sainz's strong qualifying position (Qualifying 3), which pushed the model's score higher.\n2. His historical success at this circuit (7 starts with an average finish of 10.86). This pushed the model's score slightly higher.\n3. Despite his constructor Ferrari's lower overall podium rate (66.7% podium rate based on 150 entries, meaning they had fewer podium finishes compared to an average team) slightly decreased the model's score.\n\nHowever, other factors had no significant impact on Carlos Sainz's podium score in this race. Factors like recent form, lap times, and points did not greatly affect the prediction. The model relied on these three key features around Carlos Sainz's performance to come up with a podium prediction near Monza. Remember, these numbers don't represent actual lap times or numbers like points gained; it's about what the model learned from Carlos' past performance at Monza and his competitive qualifying position in this race.",
+    "latency": 2.85,
+    "input_tokens": 839,
+    "output_tokens": 284,
+    "checks": {
+      "top_named": 0.16666666666666666,
+      "other_features": [],
+      "causal": false,
+      "says_probability": false,
+      "raw_shap": false,
+      "sentences": 13,
+      "extra_numbers": [
+        66.7
+      ]
+    }
+  },
+  {
+    "case": "midfield true negative",
+    "model": "openai/gpt-oss-20b",
+    "answer": "The model gave Sergio Pérez a score of 0.713, just below the 0.724 threshold, so it predicted he would not finish on the podium. The strongest positive influences were his 4th‑place qualifying, his solid recent podium rate (last five races), and Red Bull’s high recent podium rate – all of which pushed the score up quite strongly. On the other hand, his 9th‑place starting grid position, his very low career podium rate, and a five‑lap gap between qualifying and grid position pulled the score down, with the grid position having a moderate negative impact and the other two only slightly nudging the score lower. No feature values had to be guessed; all inputs were available as listed.",
+    "latency": 2.12,
+    "input_tokens": 716,
+    "output_tokens": 514,
+    "checks": {
+      "top_named": 0.16666666666666666,
+      "other_features": [],
+      "causal": false,
+      "says_probability": false,
+      "raw_shap": false,
+      "sentences": 4,
+      "extra_numbers": [
+        0.724
+      ]
+    }
+  },
+  {
+    "case": "midfield true negative",
+    "model": "qwen/qwen3.8-27b",
+    "answer": "The model predicted Sergio Pérez would not reach the podium, with his model score of 0.713 falling just below the 0.7241 threshold. This result was strongly pushed up by his remarkable P4 qualifying position and his high recent form, given his 60% podium rate in the last five races, which the model viewed very favorably. However, these factors were largely offset by a significant downward adjustment due to his P9 starting grid position and his historically low 5.5% career podium rate. In reality, Pérez finished P4, meaning the model's cautious prediction aligned with the race outcome despite the strong signals from his qualifying performance.",
+    "latency": 2.35,
+    "input_tokens": 715,
+    "output_tokens": 138,
+    "checks": {
+      "top_named": 0.3333333333333333,
+      "other_features": [],
+      "causal": true,
+      "says_probability": false,
+      "raw_shap": false,
+      "sentences": 4,
+      "extra_numbers": [
+        60.0,
+        5.5
+      ]
+    }
+  },
+  {
+    "case": "midfield true negative",
+    "model": "allam-2-7b",
+    "answer": "Sergio Pérez, driving for the Red Bull team, had a strong performance during that day's race at the Circuit of the Americas. Among the top features impacting the model score, we should highlight his strong qualifying position (Qualifying position: 4th), which contributed positively to the score (SHAP value approximately +0.46). Additionally, the Red Bull team had an impressive podium rate in the past and the driver achieved 1 podium in the past 9 races, adding slight positive value (SHAP value approximately +0.28 and +0.21 respectively).\n\nBut unfortunately, the model also regarded Pérez's starting position (Starting position: 9) as a minor setback (SHAP value -0.34), and the fact that this race constitutes Pérez's first race at this circuit meant some crucial information (such as track knowledge) was lacking, so we used default values where possible. Overall, these factors resulted in a model prediction that Pérez could finish in the top three - a score of 0.713 placing him among the podium contenders, but ultimately, he finished in 4th place, just inches away from a podium spot.",
+    "latency": 2.89,
+    "input_tokens": 823,
+    "output_tokens": 264,
+    "checks": {
+      "top_named": 0.16666666666666666,
+      "other_features": [],
+      "causal": true,
+      "says_probability": false,
+      "raw_shap": false,
+      "sentences": 5,
+      "extra_numbers": [
+        0.46,
+        0.28,
+        0.21,
+        -0.34
+      ]
+    }
+  }
+]

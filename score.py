@@ -1,4 +1,5 @@
 ﻿import json
+import sys
 import re
 import unicodedata
 from collections import defaultdict
@@ -9,7 +10,7 @@ COMMON = set("""the a an in on at of for and or but this that these those his he
 note according based overall during after before from with as is was were also however formula
 grand prix season races race f1 yes no sorry i there here their our let so over up all its please
 remember throughout to answer scope static january february march april may june july august
-september october november december""".split())
+results september october november december""".split())
 
 
 def strip_accents(s):
@@ -65,7 +66,7 @@ def invented(answer, item):
 
 
 items = {i["id"]: i for i in json.load(open("eval_inputs.json", encoding="utf-8"))}
-results = [json.loads(l) for l in open("llm_results.jsonl", encoding="utf-8")]
+results = [json.loads(l) for l in open(sys.argv[1] if len(sys.argv) > 1 else "llm_results.jsonl", encoding="utf-8")]
 
 groups = defaultdict(list)
 flagged, missing_main = [], []
@@ -100,3 +101,5 @@ for r in missing_main[:8]:
     print("ID", r["id"], "|", r["question"])
     print("  expected:", r["expected_fact"])
     print("  answer  :", r["answer"][:250])
+
+
