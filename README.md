@@ -61,6 +61,7 @@ It opens at http://localhost:8501. The first load takes a while because the embe
 Before use, make sure the Neo4j instance is running. Aura free instances pause when idle; press Resume in the Aura console.
 
 If a model call fails (or the key is missing), both columns show "API connection error" and still print the retrieved facts. If Neo4j is unreachable, the chat says so and does not crash.
+
 ## Using the chat
 
 - Pick two models in the Model A and Model B boxes. Each answer is labelled with its model id and shows latency and token counts.
@@ -115,7 +116,7 @@ Missing values are imputed with the training median. The graph facts used in the
 (PitStop)-[:FOR_RACE]->(Race)           (PitStop)-[:BY_DRIVER]->(Driver)
 ```
 
-Sprint-race points are not in the graph. They are added from `data/sprint_results.csv` after the query (fields ending in `_incl_sprint`); the other points fields are race-result points only. When a driver has no sprint points the note is not shown.
+Sprint-race points are not in the graph. They are added from `data/sprint_results.csv` after the query (fields ending in `_incl_sprint`); the other points fields are race-result points only.
 
 ## Supported question types
 
