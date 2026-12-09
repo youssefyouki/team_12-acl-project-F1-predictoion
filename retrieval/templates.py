@@ -80,14 +80,15 @@ RETURN d.forename + ' ' + d.surname AS driver,
 _Q_DRV_PERIOD = """
 MATCH (res:Result)-[:FOR_RACE]->(r:Race),
       (res)-[:BY_DRIVER]->(d:Driver {driverId: $driverId})
-WHERE r.year >= $yearFrom AND r.year <= $yearTo
+WHERE ($yearFrom IS NULL OR r.year >= $yearFrom)
+  AND ($yearTo   IS NULL OR r.year <= $yearTo)
 RETURN d.forename + ' ' + d.surname AS driver,
-       $yearFrom AS from_year,
-       $yearTo   AS to_year,
-       count(res)                                                         AS races,
-       sum(res.points)                                                    AS total_points,
-       sum(CASE WHEN res.position = 1   THEN 1 ELSE 0 END)               AS wins,
-       sum(CASE WHEN res.positionOrder <= 3 THEN 1 ELSE 0 END)           AS podiums
+       min(r.year) AS first_year,
+       max(r.year) AS last_year,
+       count(res)  AS races,
+       sum(res.points) AS total_points,
+       sum(CASE WHEN res.position = 1 THEN 1 ELSE 0 END) AS wins,
+       sum(CASE WHEN res.positionOrder <= 3 THEN 1 ELSE 0 END) AS podiums
 """
 
 _Q_DRV_RACE = """
@@ -105,6 +106,8 @@ LIMIT 1
 _Q_DRV_CIRCUIT = """
 MATCH (res:Result)-[:FOR_RACE]->(r:Race)-[:AT_CIRCUIT]->(c:Circuit {circuitId: $circuitId}),
       (res)-[:BY_DRIVER]->(d:Driver {driverId: $driverId})
+WHERE ($yearFrom IS NULL OR r.year >= $yearFrom)
+  AND ($yearTo   IS NULL OR r.year <= $yearTo)
 RETURN d.forename + ' ' + d.surname AS driver,
        c.circuit_name   AS circuit,
        c.circuit_country AS country,
@@ -124,6 +127,7 @@ RETURN d.forename + ' ' + d.surname AS driver,
        c.circuit_name   AS circuit,
        r.year           AS season,
        res.positionOrder AS finish_position,
+       CASE WHEN res.position = 1 THEN 1 ELSE 0 END AS won,
        res.grid          AS grid_position,
        res.points        AS points
 LIMIT 5
@@ -157,7 +161,8 @@ _Q_CON_RELIABILITY = """
 MATCH (res:Result)-[:FOR_RACE]->(r:Race),
       (res)-[:FOR_CONSTRUCTOR]->(c:Constructor {constructorId: $constructorId}),
       (res)-[:HAS_STATUS]->(st:Status)
-WHERE r.year >= $yearFrom AND r.year <= $yearTo
+WHERE ($yearFrom IS NULL OR r.year >= $yearFrom)
+  AND ($yearTo   IS NULL OR r.year <= $yearTo)
   AND NOT st.status IN ['Did not qualify', 'Did not prequalify', 'Withdrew']
 WITH c,
      count(res) AS entries,
@@ -178,6 +183,8 @@ RETURN c.constructor_name AS constructor,
 _Q_CON_CIRCUIT = """
 MATCH (res:Result)-[:FOR_RACE]->(r:Race)-[:AT_CIRCUIT]->(c:Circuit {circuitId: $circuitId}),
       (res)-[:FOR_CONSTRUCTOR]->(con:Constructor {constructorId: $constructorId})
+WHERE ($yearFrom IS NULL OR r.year >= $yearFrom)
+  AND ($yearTo   IS NULL OR r.year <= $yearTo)
 RETURN con.constructor_name AS constructor,
        c.circuit_name       AS circuit,
        count(res)                                                        AS starts,
@@ -262,6 +269,8 @@ MATCH (ra:Result)-[:BY_DRIVER]->(da:Driver {driverId: $driverAId}),
 WHERE ($yearFrom IS NULL OR r.year >= $yearFrom)
   AND ($yearTo   IS NULL OR r.year <= $yearTo)
   AND ($circuitId IS NULL OR c.circuitId = $circuitId)
+  AND ($constructorId IS NULL OR (cona.constructorId = $constructorId 
+  AND conb.constructorId = $constructorId))
 RETURN da.forename + ' ' + da.surname  AS driver_a,
        db.forename + ' ' + db.surname  AS driver_b,
        count(DISTINCT r)               AS shared_races,
@@ -833,9 +842,11 @@ def driver_performance(entities: dict) -> tuple:
     if circuit_id:
         return (
             _Q_DRV_CIRCUIT,
-            {"driverId": driver_id, "circuitId": circuit_id},
+            {"driverId": driver_id, "circuitId": circuit_id,
+             "yearFrom": year_from or None, "yearTo": year_to or None},
             False,
-            f"Driver {driver_id} career record at circuit {circuit_id}",
+            f"Driver {driver_id} record at circuit {circuit_id}"
+            + (f", {year_from or 'start'}-{year_to or 'latest'}" if (year_from or year_to) else ""),
         )
     if year:
         return (
@@ -844,12 +855,12 @@ def driver_performance(entities: dict) -> tuple:
             False,
             f"Driver {driver_id} season {year}",
         )
-    if year_from and year_to:
+    if year_from or year_to:
         return (
             _Q_DRV_PERIOD,
-            {"driverId": driver_id, "yearFrom": year_from, "yearTo": year_to},
+            {"driverId": driver_id, "yearFrom": year_from or None, "yearTo": year_to or None},
             False,
-            f"Driver {driver_id} period {year_from}-{year_to}",
+            f"Driver {driver_id} period {year_from or 'start'}-{year_to or 'latest'}",
         )
     return (
         _Q_DRV_CAREER,
@@ -873,16 +884,18 @@ def constructor_performance(entities: dict) -> tuple:
     if circuit_id:
         return (
             _Q_CON_CIRCUIT,
-            {"constructorId": con_id, "circuitId": circuit_id},
+            {"constructorId": con_id, "circuitId": circuit_id,
+             "yearFrom": year_from or year or None, "yearTo": year_to or year or None},
+
             False,
             f"Constructor {con_id} at circuit {circuit_id}",
         )
-    if year_from and year_to:
+    if year_from or year_to:
         return (
             _Q_CON_RELIABILITY,
-            {"constructorId": con_id, "yearFrom": year_from, "yearTo": year_to},
+            {"constructorId": con_id, "yearFrom": year_from or None, "yearTo": year_to or None},
             False,
-            f"Constructor {con_id} reliability {year_from}-{year_to}",
+            f"Constructor {con_id} reliability {year_from or 'start'}-{year_to or 'latest'}",
         )
     if year:
         return (
@@ -953,7 +966,8 @@ def head_to_head(entities: dict) -> tuple:
     return (
         _Q_H2H_SAME_RACE,
         {"driverAId": a, "driverBId": b, "yearFrom": year_from or None,
-         "yearTo": year_to or None, "circuitId": circuit_id or None},
+         "yearTo": year_to or None, "circuitId": circuit_id or None,
+         "constructorId": entities.get("constructor")},
         False,  # aggregated totals - no per-row node IDs for subgraph
         f"Head-to-head driver {a} vs {b} ({scope})",
     )

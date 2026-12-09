@@ -76,7 +76,7 @@ def constructor_points(constructor_id, y0=None, y1=None):
     return float(s.points.sum())
 
 
-def shared_driver_points(a, b, y0=None, y1=None, circuit_id=None):
+def shared_driver_points(a, b, y0=None, y1=None, circuit_id=None,constructor_id=None):
     """Sprint points of each driver, in the races both started (same races as the h2h query)."""
     t = _tables()
     if t is None:
@@ -84,6 +84,8 @@ def shared_driver_points(a, b, y0=None, y1=None, circuit_id=None):
     rs = _years(t["results"], y0, y1)
     if circuit_id is not None:
         rs = rs[rs.circuitId == circuit_id]
+    if constructor_id is not None:
+        rs = rs[rs.constructorId == constructor_id]
     both = set(rs[rs.driverId == a].raceId) & set(rs[rs.driverId == b].raceId)
     s = t["sprint"][t["sprint"].raceId.isin(both)]
     return float(s[s.driverId == a].points.sum()), float(s[s.driverId == b].points.sum())
@@ -129,7 +131,7 @@ def add_sprint_points(intent: str, entities: dict, rows: list) -> bool:
 
     elif intent == "head_to_head" and "a_points" in r0 and e.get("driver") and e.get("driver_b") \
             and e.get("variant") != "teammates":
-        both = shared_driver_points(e["driver"], e["driver_b"], y0, y1, e.get("circuit"))
+        both = shared_driver_points(e["driver"], e["driver_b"], y0, y1, e.get("circuit"),e.get("constructor"))
         if both is not None:
             r0["a_sprint_points"], r0["b_sprint_points"] = _num(both[0]), _num(both[1])
             r0["a_points_incl_sprint"] = _num(r0["a_points"] + both[0])

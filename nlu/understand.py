@@ -169,6 +169,14 @@ class Understander:
         else:
             ok = allowed_slots(intent)
             use = {k: v for k, v in prev_entities.items() if k in CARRY_OVER and k in ok}
+        names_driver = bool(driver_mentions)
+        names_team = "constructor" in first or bool(amb_team)
+        use = dict(use)
+        if names_driver and not names_team:
+            use.pop("constructor", None)
+        elif names_team and not names_driver:
+            use.pop("driver", None)
+         
         r = self.ex.resolve(message, intent=intent, cache=use)
         variant = detect_variant(intent, message, r["entities"])
         if variant:
